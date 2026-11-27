@@ -3,7 +3,7 @@ using FakeGundamWikiAPI.Data.Interceptor;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -62,7 +62,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Administrator", policy => policy.RequireRole("Administrator"));
-    // Agrega otras políticas si es necesario
+    // Agrega otras polï¿½ticas si es necesario
 });
 
 
@@ -83,17 +83,10 @@ builder.Services.AddSwaggerGen(c =>
         Description = "Bearer Authentication with JWT Token",
         Type = SecuritySchemeType.Http
     });
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    c.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
         {
             {
-                new OpenApiSecurityScheme
-                {
-                    Reference = new OpenApiReference
-                    {
-                        Id = "Bearer",
-                        Type = ReferenceType.SecurityScheme
-                    }
-                },
+                new OpenApiSecuritySchemeReference("Bearer"),
                 new List<string>()
             }
         });
