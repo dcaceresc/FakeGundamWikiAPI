@@ -41,3 +41,4 @@ User decision: "remplaza swagger con scalar".
 ### Tasks
 - T4.1 [S9] Swap packages, register the OpenAPI document with the Bearer scheme and map Scalar. Route: inline. Status: in progress. Commit: pending.
 - T4.2 [S10] Update the documentation tests to the new routes and verify build, suite and served output. Route: inline. Status: pending. Commit: pending.
+- L8: T4.1 implemented inline: Swashbuckle removed, `AddOpenApi` with a document transformer that defines the Bearer scheme and the global requirement, `MapOpenApi()` and `MapScalarApiReference()`; Release build green. Tests still describe the removed Swagger routes, so T4.2 is the next unit.
