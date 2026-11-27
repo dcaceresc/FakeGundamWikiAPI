@@ -62,7 +62,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Administrator", policy => policy.RequireRole("Administrator"));
-    // Agrega otras pol�ticas si es necesario
+    // Agrega otras politicas si es necesario
 });
 
 
@@ -83,10 +83,10 @@ builder.Services.AddSwaggerGen(c =>
         Description = "Bearer Authentication with JWT Token",
         Type = SecuritySchemeType.Http
     });
-    c.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
+    c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
         {
             {
-                new OpenApiSecuritySchemeReference("Bearer"),
+                new OpenApiSecuritySchemeReference("Bearer", document),
                 new List<string>()
             }
         });

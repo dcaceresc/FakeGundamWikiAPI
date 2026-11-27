@@ -253,6 +253,19 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SwaggerSecurityRequirementKeepsBearerScheme()
+    {
+        var response = await client.GetAsync("/swagger/v1/swagger.json");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var document = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var requirement = Assert.Single(document.GetProperty("security").EnumerateArray());
+        Assert.True(requirement.TryGetProperty("Bearer", out var scopes),
+            "The global security requirement must reference the Bearer scheme, as on .NET 8.");
+        Assert.Equal(JsonValueKind.Array, scopes.ValueKind);
+        Assert.Equal(0, scopes.GetArrayLength());
+    }
+
+    [Fact]
     public async Task SwaggerRetainsItsApiPathsAndBearerScheme()
     {
         var response = await client.GetAsync("/swagger/v1/swagger.json");
