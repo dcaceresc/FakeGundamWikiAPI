@@ -9,6 +9,10 @@ public class UserResponse : AuditableEntity
     public string UserName { get; set; } = null!;
     public string FirstName { get; set; } = null!;
     public string LastName { get; set; } = null!;
+    // Kept because the published contract serializes this key. It has no source in
+    // User (which stores HashPassword) and must never be populated: leaving it null is
+    // the historical behavior and avoids exposing password hashes.
+    public string Password { get; set; } = null!;
     public IList<RoleResponse> Roles { get; set; } = null!;
     public bool IsActive { get; set; }
 }

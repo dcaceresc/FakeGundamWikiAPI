@@ -253,7 +253,7 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UsersPayloadExposesOnlyEntityBackedFieldsAndNeverAPassword()
+    public async Task UsersPayloadKeepsTheBaselinePasswordKeyWithoutExposingHashes()
     {
         await Login();
         var response = await client.GetAsync("/api/users");
@@ -261,12 +261,15 @@ public sealed class BaselineTests : IAsyncLifetime
         var users = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(JsonValueKind.Array, users.ValueKind);
         Assert.NotEqual(0, users.GetArrayLength());
-        // The entity stores only HashPassword, so no response member may claim a password.
-        var userKeys = new[] { "created", "createdBy", "firstName", "isActive", "lastModified", "lastModifiedBy", "lastName", "roles", "userId", "userName" };
+        // The baseline contract always serialized `password` as null; the entity stores only
+        // HashPassword, so the key stays for compatibility and must never carry a hash.
+        var userKeys = new[] { "created", "createdBy", "firstName", "isActive", "lastModified", "lastModifiedBy", "lastName", "password", "roles", "userId", "userName" };
         var roleKeys = new[] { "created", "createdBy", "isActive", "lastModified", "lastModifiedBy", "roleId", "roleName" };
         foreach (var user in users.EnumerateArray())
         {
             Assert.Equal(userKeys, Keys(user));
+            Assert.Equal(JsonValueKind.Null, user.GetProperty("password").ValueKind);
+            Assert.False(user.TryGetProperty("hashPassword", out _));
             var roles = user.GetProperty("roles");
             Assert.Equal(JsonValueKind.Array, roles.ValueKind);
             foreach (var role in roles.EnumerateArray())
