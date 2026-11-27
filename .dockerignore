@@ -1,0 +1,10 @@
+.git
+.git*
+.github
+artifacts/
+**/bin/
+**/obj/
+**/*.user
+**/*.db-shm
+**/*.db-wal
+tests/
