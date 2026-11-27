@@ -4,7 +4,7 @@ WORKDIR /App
 # Copy everything
 COPY . ./
 # Restore as distinct layers
-RUN dotnet restore
+RUN dotnet restore FakeGundamWikiAPI.csproj
 # Build and publish a release
 RUN dotnet publish FakeGundamWikiAPI.csproj -o out
 
