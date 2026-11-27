@@ -19,19 +19,19 @@ public class UniversesModule() : CarterModule()
 
     }
 
-    public async Task<IResult> GetUniverses(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetUniverses(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var universes = await context.Universes
-            .ProjectTo<UniverseResponse>(mapper.ConfigurationProvider)
+            .ToUniverseResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(universes);
     }
 
-    public async Task<IResult> GetUniverseById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetUniverseById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var universe = await context.Universes
-            .ProjectTo<UniverseResponse>(mapper.ConfigurationProvider)
+            .ToUniverseResponse()
             .FirstOrDefaultAsync(x => x.UniverseId == id, cancellationToken);
 
         if (universe == null)

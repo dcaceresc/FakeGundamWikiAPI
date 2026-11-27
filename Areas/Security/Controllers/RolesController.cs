@@ -8,10 +8,9 @@ namespace FakeGundamWikiAPI.Areas.Security.Controllers;
 [Route("Security/[controller]")]
 [Authorize(Roles = "Administrator")]
 
-public class RolesController(ApplicationDbContext context, IMapper mapper) : BaseController
+public class RolesController(ApplicationDbContext context) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
 
     [HttpGet]
     public IActionResult Index()
@@ -19,7 +18,7 @@ public class RolesController(ApplicationDbContext context, IMapper mapper) : Bas
         var roles = _context
             .Roles
             .AsNoTracking()
-            .ProjectTo<RoleDto>(_mapper.ConfigurationProvider)
+            .ToRoleDto()
             .ToList();
 
         return View(roles);
@@ -50,7 +49,7 @@ public class RolesController(ApplicationDbContext context, IMapper mapper) : Bas
     {
         var entity = _context
            .Roles
-           .ProjectTo<RoleVM>(_mapper.ConfigurationProvider)
+           .ToRoleVm()
            .FirstOrDefault(x => x.RoleId == id);
 
         if (entity == null)

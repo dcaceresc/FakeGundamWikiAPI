@@ -9,10 +9,9 @@ namespace FakeGundamWikiAPI.Areas.Maintainer.Controllers;
 [ApiExplorerSettings(IgnoreApi = true)]
 [Route("Maintainer/[controller]")]
 [Authorize(Roles = "Administrator")]
-public class ExamplesController(ApplicationDbContext context, IMapper mapper) : BaseController
+public class ExamplesController(ApplicationDbContext context) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
 
     [HttpGet("")]
     public async Task<IActionResult> Index(int page = 1)
@@ -20,7 +19,7 @@ public class ExamplesController(ApplicationDbContext context, IMapper mapper) : 
         var allItems = await _context
             .Examples
             .AsNoTracking()
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .ToListAsync();
 
         var pagedItems = allItems.Skip((page - 1) * 10).Take(10).ToList();
@@ -39,7 +38,7 @@ public class ExamplesController(ApplicationDbContext context, IMapper mapper) : 
         var exampleTypes = await _context
             .ExampleTypes
             .AsNoTracking()
-            .ProjectTo<ExampleTypeDto>(_mapper.ConfigurationProvider)
+            .ToExampleTypeDto()
             .Where(x => x.IsActive)
             .ToListAsync();
 
@@ -76,7 +75,7 @@ public class ExamplesController(ApplicationDbContext context, IMapper mapper) : 
     {
         var entity = await _context
             .Examples
-            .ProjectTo<ExampleVM>(_mapper.ConfigurationProvider)
+            .ToExampleVm()
             .FirstOrDefaultAsync(x => x.ExampleId == id);
 
         if (entity == null)
@@ -85,7 +84,7 @@ public class ExamplesController(ApplicationDbContext context, IMapper mapper) : 
         var exampleTypes = await _context
             .ExampleTypes
             .AsNoTracking()
-            .ProjectTo<ExampleTypeDto>(_mapper.ConfigurationProvider)
+            .ToExampleTypeDto()
             .Where(x => x.IsActive)
             .ToListAsync();
 

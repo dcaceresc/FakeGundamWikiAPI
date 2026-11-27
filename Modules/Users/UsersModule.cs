@@ -17,19 +17,19 @@ public class UsersModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleUser);
     }
 
-    private async Task<IResult> GetUsers(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    private async Task<IResult> GetUsers(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var users = await context.Users
-            .ProjectTo<UserResponse>(mapper.ConfigurationProvider)
+            .ToUserResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(users);
     }
 
-    private async Task<IResult> GetUserById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    private async Task<IResult> GetUserById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var user = await context.Users
-            .ProjectTo<UserResponse>(mapper.ConfigurationProvider)
+            .ToUserResponse()
             .FirstOrDefaultAsync(x => x.UserId == id, cancellationToken);
 
         if (user == null)

@@ -1,4 +1,5 @@
-﻿using FakeGundamWikiAPI.Modules.Roles;
+﻿using System.Linq.Expressions;
+using FakeGundamWikiAPI.Modules.Roles;
 
 namespace FakeGundamWikiAPI.Modules.Users;
 
@@ -11,22 +12,34 @@ public class UserResponse : AuditableEntity
     public string Password { get; set; } = null!;
     public IList<RoleResponse> Roles { get; set; } = null!;
     public bool IsActive { get; set; }
+}
 
-    public class Mapping : Profile
-    {
-        public Mapping()
+public static class UserResponseMapping
+{
+    public static readonly Expression<Func<User, UserResponse>> Projection =
+        x => new UserResponse
         {
-            CreateMap<User, UserResponse>()
-                 .ForMember(d => d.Roles, opt => opt.MapFrom(s => s.UserRoles.Select(x => new RoleResponse
-                 {
-                     RoleId = x.RoleId,
-                     RoleName = x.Role.RoleName,
-                     IsActive = x.Role.IsActive,
-                     CreatedBy = x.Role.CreatedBy,
-                     Created = x.Role.Created,
-                     LastModifiedBy = x.Role.LastModifiedBy,
-                     LastModified = x.Role.LastModified
-                 }).ToList()));
-        }
-    }
+            UserId = x.UserId,
+            UserName = x.UserName,
+            FirstName = x.FirstName,
+            LastName = x.LastName,
+            Roles = x.UserRoles.Select(ur => new RoleResponse
+            {
+                RoleId = ur.RoleId,
+                RoleName = ur.Role.RoleName,
+                IsActive = ur.Role.IsActive,
+                Created = ur.Role.Created,
+                CreatedBy = ur.Role.CreatedBy,
+                LastModified = ur.Role.LastModified,
+                LastModifiedBy = ur.Role.LastModifiedBy
+            }).ToList(),
+            IsActive = x.IsActive,
+            Created = x.Created,
+            CreatedBy = x.CreatedBy,
+            LastModified = x.LastModified,
+            LastModifiedBy = x.LastModifiedBy
+        };
+
+    public static IQueryable<UserResponse> ToUserResponse(this IQueryable<User> users) =>
+        users.Select(Projection);
 }

@@ -1,6 +1,4 @@
-﻿global using AutoMapper;
-global using AutoMapper.QueryableExtensions;
-global using Carter;
+﻿global using Carter;
 global using FakeGundamWikiAPI.Common;
 global using FakeGundamWikiAPI.Data;
 global using FakeGundamWikiAPI.Data.Entities;

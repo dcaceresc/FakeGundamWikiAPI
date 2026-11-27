@@ -8,10 +8,9 @@ namespace FakeGundamWikiAPI.Areas.Security.Controllers;
 [ApiExplorerSettings(IgnoreApi = true)]
 [Route("Security/[controller]")]
 [Authorize(Roles = "Administrator")]
-public class UsersController(ApplicationDbContext context, IMapper mapper, AuthenticationService authenticationService) : BaseController
+public class UsersController(ApplicationDbContext context, AuthenticationService authenticationService) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
     private readonly AuthenticationService _authenticationService = authenticationService;
 
     [HttpGet]
@@ -20,7 +19,7 @@ public class UsersController(ApplicationDbContext context, IMapper mapper, Authe
         var users = await _context
             .Users
             .AsNoTracking()
-            .ProjectTo<UserDto>(_mapper.ConfigurationProvider)
+            .ToUserDto()
             .ToListAsync();
 
         return View(users);
@@ -32,7 +31,7 @@ public class UsersController(ApplicationDbContext context, IMapper mapper, Authe
         ViewBag.Roles = _context
             .Roles
             .AsNoTracking()
-            .ProjectTo<RoleDto>(_mapper.ConfigurationProvider)
+            .ToRoleDto()
             .ToList();
 
         return View();
@@ -68,7 +67,7 @@ public class UsersController(ApplicationDbContext context, IMapper mapper, Authe
     {
         var entity = _context
             .Users
-            .ProjectTo<UserVM>(_mapper.ConfigurationProvider)
+            .ToUserVm()
             .FirstOrDefault(x => x.UserId == id);
 
         if (entity == null)
@@ -77,7 +76,7 @@ public class UsersController(ApplicationDbContext context, IMapper mapper, Authe
         ViewBag.Roles = _context
             .Roles
             .AsNoTracking()
-            .ProjectTo<RoleDto>(_mapper.ConfigurationProvider)
+            .ToRoleDto()
             .ToList();
 
 

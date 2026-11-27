@@ -7,10 +7,9 @@ namespace FakeGundamWikiAPI.Areas.Maintainer.Controllers;
 [ApiExplorerSettings(IgnoreApi = true)]
 [Route("Maintainer/[controller]")]
 [Authorize(Roles = "Administrator")]
-public class ExampleTypesController(ApplicationDbContext context, IMapper mapper) : BaseController
+public class ExampleTypesController(ApplicationDbContext context) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
 
     [HttpGet]
     public IActionResult Index()
@@ -18,7 +17,7 @@ public class ExampleTypesController(ApplicationDbContext context, IMapper mapper
         var model = _context
             .ExampleTypes
             .AsNoTracking()
-            .ProjectTo<ExampleTypeDto>(_mapper.ConfigurationProvider)
+            .ToExampleTypeDto()
             .ToList();
 
         return View(model);
@@ -55,7 +54,7 @@ public class ExampleTypesController(ApplicationDbContext context, IMapper mapper
     {
         var entity = _context
             .ExampleTypes
-            .ProjectTo<ExampleTypeVM>(_mapper.ConfigurationProvider)
+            .ToExampleTypeVm()
             .FirstOrDefault(x => x.ExampleTypeId == id);
 
         if (entity == null)

@@ -7,16 +7,15 @@ namespace FakeGundamWikiAPI.Areas.Maintainer.Controllers;
 [ApiExplorerSettings(IgnoreApi = true)]
 [Route("Maintainer/[controller]")]
 [Authorize(Roles = "Administrator")]
-public class ConfigurationsController(ApplicationDbContext context, IMapper mapper) : BaseController
+public class ConfigurationsController(ApplicationDbContext context) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
 
     public async Task<IActionResult> Index()
     {
         var configurations = await _context.Configurations
             .AsNoTracking()
-            .ProjectTo<ConfigurationDto>(_mapper.ConfigurationProvider)
+            .ToConfigurationDto()
             .ToListAsync();
 
         return View(configurations);
@@ -48,7 +47,7 @@ public class ConfigurationsController(ApplicationDbContext context, IMapper mapp
     {
         var entity = _context
             .Configurations
-            .ProjectTo<ConfigurationVM>(_mapper.ConfigurationProvider)
+            .ToConfigurationVm()
             .FirstOrDefault(x => x.ConfigurationId == id);
 
         if (entity == null)

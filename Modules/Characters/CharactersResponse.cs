@@ -1,4 +1,5 @@
-﻿using FakeGundamWikiAPI.Modules.Affiliations;
+﻿using System.Linq.Expressions;
+using FakeGundamWikiAPI.Modules.Affiliations;
 
 namespace FakeGundamWikiAPI.Modules.Characters;
 
@@ -12,23 +13,37 @@ public class CharacterResponse : AuditableEntity
     public int CharacterGenderId { get; set; }
     public IList<AffiliationResponse> Affiliations { get; set; } = null!;
     public bool IsActive { get; set; }
+}
 
-    public class Mapping : Profile
-    {
-        public Mapping()
+public static class CharacterResponseMapping
+{
+    public static readonly Expression<Func<Character, CharacterResponse>> Projection =
+        x => new CharacterResponse
         {
-            CreateMap<Character, CharacterResponse>()
-                .ForMember(dest => dest.Affiliations, opt => opt.MapFrom(src => src.CharacterAffiliations.Select(ca => ca.Affiliation).Select(x => new AffiliationResponse
-                {
-                    AffiliationId = x.AffiliationId,
-                    AffiliationName = x.AffiliationName,
-                    AffiliationPurpose = x.AffiliationPurpose,
-                    IsActive = x.IsActive,
-                    CreatedBy = x.CreatedBy,
-                    Created = x.Created,
-                    LastModifiedBy = x.LastModifiedBy,
-                    LastModified = x.LastModified
-                }).ToList()));
-        }
-    }
+            CharacterId = x.CharacterId,
+            CharacterName = x.CharacterName,
+            CharacterAliases = x.CharacterAliases,
+            CharacterClassification = x.CharacterClassification,
+            CharacterBirthDate = x.CharacterBirthDate,
+            CharacterGenderId = x.CharacterGenderId,
+            Affiliations = x.CharacterAffiliations.Select(ca => new AffiliationResponse
+            {
+                AffiliationId = ca.Affiliation.AffiliationId,
+                AffiliationName = ca.Affiliation.AffiliationName,
+                AffiliationPurpose = ca.Affiliation.AffiliationPurpose,
+                IsActive = ca.Affiliation.IsActive,
+                Created = ca.Affiliation.Created,
+                CreatedBy = ca.Affiliation.CreatedBy,
+                LastModified = ca.Affiliation.LastModified,
+                LastModifiedBy = ca.Affiliation.LastModifiedBy
+            }).ToList(),
+            IsActive = x.IsActive,
+            Created = x.Created,
+            CreatedBy = x.CreatedBy,
+            LastModified = x.LastModified,
+            LastModifiedBy = x.LastModifiedBy
+        };
+
+    public static IQueryable<CharacterResponse> ToCharacterResponse(this IQueryable<Character> characters) =>
+        characters.Select(Projection);
 }

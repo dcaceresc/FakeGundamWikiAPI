@@ -17,19 +17,19 @@ public class MobileSuitsModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleMobileSuit);
     }
 
-    public async Task<IResult> GetMobileSuits(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetMobileSuits(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var mobileSuits = await context.MobileSuits
-            .ProjectTo<MobileSuitResponse>(mapper.ConfigurationProvider)
+            .ToMobileSuitResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(mobileSuits);
     }
 
-    public async Task<IResult> GetMobileSuitById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetMobileSuitById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var mobileSuit = await context.MobileSuits
-            .ProjectTo<MobileSuitResponse>(mapper.ConfigurationProvider)
+            .ToMobileSuitResponse()
             .FirstOrDefaultAsync(x => x.MobileSuitId == id, cancellationToken);
 
         if (mobileSuit == null)

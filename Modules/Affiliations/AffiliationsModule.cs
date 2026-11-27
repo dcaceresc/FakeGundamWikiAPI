@@ -17,19 +17,19 @@ public class AffiliationsModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleAffiliation);
     }
 
-    public async Task<IResult> GetAllAffiliations(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetAllAffiliations(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var affiliations = await context.Affiliations
-            .ProjectTo<AffiliationResponse>(mapper.ConfigurationProvider)
+            .ToAffiliationResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(affiliations);
     }
 
-    public async Task<IResult> GetAffiliationById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetAffiliationById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var affiliation = await context.Affiliations
-            .ProjectTo<AffiliationResponse>(mapper.ConfigurationProvider)
+            .ToAffiliationResponse()
             .FirstOrDefaultAsync(a => a.AffiliationId == id, cancellationToken);
 
         if (affiliation == null)

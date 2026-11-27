@@ -17,19 +17,19 @@ public class RolesModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleRole);
     }
 
-    public async Task<IResult> GetRoles(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetRoles(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var roles = await context.Roles
-            .ProjectTo<RoleResponse>(mapper.ConfigurationProvider)
+            .ToRoleResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(roles);
     }
 
-    public async Task<IResult> GetRoleById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetRoleById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var role = await context.Roles
-            .ProjectTo<RoleResponse>(mapper.ConfigurationProvider)
+            .ToRoleResponse()
             .FirstOrDefaultAsync(r => r.RoleId == id, cancellationToken);
 
         if (role == null)

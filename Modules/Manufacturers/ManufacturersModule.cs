@@ -17,19 +17,19 @@ public class ManufacturersModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleManufacturer);
     }
 
-    public async Task<IResult> GetManufacturers(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetManufacturers(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var manufacturers = await context.Manufacturers
-            .ProjectTo<ManufacturerResponse>(mapper.ConfigurationProvider)
+            .ToManufacturerResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(manufacturers);
     }
 
-    public async Task<IResult> GetManufacturerById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetManufacturerById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var manufacturer = await context.Manufacturers
-            .ProjectTo<ManufacturerResponse>(mapper.ConfigurationProvider)
+            .ToManufacturerResponse()
             .FirstOrDefaultAsync(m => m.ManufacturerId == id, cancellationToken);
 
         if (manufacturer == null)

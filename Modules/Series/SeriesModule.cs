@@ -19,21 +19,19 @@ public class SeriesModule() : CarterModule()
     }
 
 
-    public async Task<IResult> GetSeries(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetSeries(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var series = await context.Series
-            .Include(s => s.Universe)
-            .ProjectTo<SerieResponse>(mapper.ConfigurationProvider)
+            .ToSerieResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(series);
     }
 
-    public async Task<IResult> GetSeriesById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    public async Task<IResult> GetSeriesById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var serie = await context.Series
-            .Include(s => s.Universe)
-            .ProjectTo<SerieResponse>(mapper.ConfigurationProvider)
+            .ToSerieResponse()
             .FirstOrDefaultAsync(s => s.SerieId == id, cancellationToken);
 
         if (serie == null)

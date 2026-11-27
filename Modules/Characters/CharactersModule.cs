@@ -17,23 +17,19 @@ public class CharactersModule() : CarterModule()
         group.MapDelete("{id:int}", ToggleCharacter);
     }
 
-    private async Task<IResult> GetCharacters(ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    private async Task<IResult> GetCharacters(ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var characters = await context.Characters
-            .Include(x => x.CharacterAffiliations)
-            .ThenInclude(x => x.Affiliation)
-            .ProjectTo<CharacterResponse>(mapper.ConfigurationProvider)
+            .ToCharacterResponse()
             .ToListAsync(cancellationToken);
 
         return Results.Ok(characters);
     }
 
-    private async Task<IResult> GetCharacterById(int id, ApplicationDbContext context, IMapper mapper, CancellationToken cancellationToken)
+    private async Task<IResult> GetCharacterById(int id, ApplicationDbContext context, CancellationToken cancellationToken)
     {
         var character = await context.Characters
-            .Include(x => x.CharacterAffiliations)
-            .ThenInclude(x => x.Affiliation)
-            .ProjectTo<CharacterResponse>(mapper.ConfigurationProvider)
+            .ToCharacterResponse()
             .FirstOrDefaultAsync(x => x.CharacterId == id, cancellationToken);
 
         if (character == null)

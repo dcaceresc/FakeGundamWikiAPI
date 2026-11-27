@@ -1,16 +1,15 @@
 ﻿using FakeGundamWikiAPI.Areas.Maintainer.Models.Examples;
 
 namespace FakeGundamWikiAPI.Controllers;
-public class DocsController(ApplicationDbContext context, IMapper mapper) : BaseController
+public class DocsController(ApplicationDbContext context) : BaseController
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly IMapper _mapper = mapper;
 
     public async Task<IActionResult> Index()
     {
         var model = await _context.
             Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Auth")
             .ToListAsync();
 
@@ -21,7 +20,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = await _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Affiliation")
             .ToListAsync();
 
@@ -32,7 +31,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = await _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Character")
             .ToListAsync();
 
@@ -43,7 +42,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Manufacturer")
             .ToList();
 
@@ -54,7 +53,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "MobileSuit")
             .ToList();
 
@@ -65,7 +64,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Role")
             .ToList();
 
@@ -76,7 +75,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
           .Examples
-          .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+          .ToExampleDto()
           .Where(x => x.ExampleTypeName == "Serie")
           .ToList();
 
@@ -87,7 +86,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "Universe")
             .ToList();
 
@@ -98,7 +97,7 @@ public class DocsController(ApplicationDbContext context, IMapper mapper) : Base
     {
         var model = _context
             .Examples
-            .ProjectTo<ExampleDto>(_mapper.ConfigurationProvider)
+            .ToExampleDto()
             .Where(x => x.ExampleTypeName == "User")
             .ToList();
 
