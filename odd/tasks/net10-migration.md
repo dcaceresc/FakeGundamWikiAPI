@@ -32,3 +32,12 @@ User decision: "quita automapper". Replace AutoMapper with explicit mapping code
 ### Tasks
 - T3.1 [S6,S7,S8] Replace profiles and `IMapper`/`ProjectTo` usages with explicit mapping and `Select` projections across Modules, Areas and Controllers. Route: delegated writer. Status: in progress. Commit: pending.
 - T3.2 [S6,S7,S8] Verify: Release build with no AutoMapper references and no NU1903, suite 9/9 fresh and 9/9 restored, plus a response-shape diff against the current output. Route: inline + verifier. Status: pending. Commit: pending.
+
+## T4 — replace Swagger with Scalar
+User decision: "remplaza swagger con scalar".
+- S9: The API documentation switches from Swashbuckle/Swagger UI to the built-in OpenAPI document plus the Scalar UI, keeping a Bearer security definition. Swashbuckle leaves the project.
+- S10: The characterization tests describe the new documentation surface (document path and UI route) instead of the removed one; every other pinned contract stays untouched.
+
+### Tasks
+- T4.1 [S9] Swap packages, register the OpenAPI document with the Bearer scheme and map Scalar. Route: inline. Status: in progress. Commit: pending.
+- T4.2 [S10] Update the documentation tests to the new routes and verify build, suite and served output. Route: inline. Status: pending. Commit: pending.
