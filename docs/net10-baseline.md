@@ -33,9 +33,9 @@ La variable es opcional. La suite copia ese archivo a una base temporal exclusiv
 | Escritura | Actualización y auditoría; ID discordante devuelve 400 con el mensaje actual y no modifica la consulta ni el listado |
 | Eliminación | DELETE alterna `isActive`, devuelve 204 y no elimina la entidad; el listado incluye inactivos |
 | Login API | Éxito devuelve `accessToken` y `refreshTokenValue`; usuario desconocido 404, contraseña incorrecta 401 |
-| Renovación | Éxito devuelve `accessToken` y `refreshToken`; reutilizar el token anterior revoca todos los refresh tokens del usuario |
+| Renovación | Éxito devuelve `accessToken` y `refreshToken`; reutilizar un token ya usado revoca todos los refresh tokens del usuario, incluidos los de otra sesión de login |
 | Administración MVC | Anónimo redirige a `/Admin`; formulario requiere antiforgery; login emite cookie; el JWT no se prueba contra las vistas MVC |
-| Swagger | Rutas de autenticación/universos y esquema Bearer presentes |
+| Swagger | Rutas de autenticación/universos y esquema Bearer (`type: http`, `scheme: Bearer`, `bearerFormat: JWT`) presentes |
 | Recuperación | Una copia restaurada sirve exactamente las filas de universo que contenía antes de arrancar |
 
 Las fechas, IDs y tokens variables no se comparan literalmente. La suite comprueba forma, identidad y efectos observables. Universos representa el flujo CRUD; no es cobertura exhaustiva de todos los módulos ni de todas las ramas de autenticación, y Swagger solo se comprueba en esas rutas.

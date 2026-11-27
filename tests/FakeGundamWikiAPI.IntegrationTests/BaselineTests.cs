@@ -37,7 +37,8 @@ public sealed class BaselineTests : IAsyncLifetime
         if (!string.IsNullOrEmpty(recovery))
         {
             File.Copy(recovery, database);
-            File.SetUnixFileMode(database, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(database, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             using var source = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={database};Mode=ReadOnly");
             source.Open();
             using var command = source.CreateCommand();
@@ -109,12 +110,20 @@ public sealed class BaselineTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var universes = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(JsonValueKind.Array, universes.ValueKind);
-        // A restored copy must serve its own rows, not merely start: compare with the pre-start rows.
-        Assert.Equal(expectedUniverseNames ?? [], universes.EnumerateArray()
-            .Select(x => x.GetProperty("universeName").GetString()!).OrderBy(x => x).ToArray());
         response = await client.GetAsync("/api/universes/2147483647");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task RestoredCopyServesItsOwnRows()
+    {
+        await Login();
+        var names = (await client.GetFromJsonAsync<JsonElement[]>("/api/universes"))!
+            .Select(x => x.GetProperty("universeName").GetString()!)
+            .OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        // Same binary ordering as the SQLite probe, so non-ASCII names cannot diverge.
+        Assert.Equal(expectedUniverseNames ?? [], names);
     }
 
     [Fact]
@@ -177,10 +186,13 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RefreshRotatesAndReplayRevokesTheReplacement()
+    public async Task RefreshRotatesAndReplayRevokesEveryTokenOfTheUser()
     {
         var login = await Login();
         var token = login.GetProperty("refreshTokenValue").GetString();
+        // A second, independent login chain: replay must revoke this one too.
+        var other = (await client.PostAsJsonAsync("/api/auth/login", new { username, password = Password }))
+            .Content.ReadFromJsonAsync<JsonElement>().Result.GetProperty("refreshTokenValue").GetString()!;
         var response = await client.PostAsJsonAsync("/api/auth/refreshToken", new { refreshToken = token });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var rotated = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -192,6 +204,9 @@ public sealed class BaselineTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("", await response.Content.ReadAsStringAsync());
         response = await client.PostAsJsonAsync("/api/auth/refreshToken", new { refreshToken = rotated.GetProperty("refreshToken").GetString() });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("", await response.Content.ReadAsStringAsync());
+        response = await client.PostAsJsonAsync("/api/auth/refreshToken", new { refreshToken = other });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("", await response.Content.ReadAsStringAsync());
     }
@@ -246,6 +261,10 @@ public sealed class BaselineTests : IAsyncLifetime
         var paths = document.GetProperty("paths");
         foreach (var path in new[] { "/api/auth/login", "/api/auth/refreshToken", "/api/universes", "/api/universes/{id}" })
             Assert.True(paths.TryGetProperty(path, out _), path);
-        Assert.Equal("http", document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("type").GetString());
+        var bearer = document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("http", bearer.GetProperty("type").GetString());
+        // Swashbuckle emits the configured Scheme value verbatim; pin the observed casing.
+        Assert.Equal("Bearer", bearer.GetProperty("scheme").GetString());
+        Assert.Equal("JWT", bearer.GetProperty("bearerFormat").GetString());
     }
 }
