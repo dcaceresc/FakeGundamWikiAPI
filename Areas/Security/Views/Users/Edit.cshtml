@@ -21,8 +21,9 @@
     </div> 
 
     <div class="mb-3">
-        <label asp-for="Password" class="form-label">Password</label>
-        <input type="password" class="form-control" asp-for="Password">
+        @* UserVM has no password: the stored member is the hash, so the field binds the edit request directly. *@
+        <label for="Password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="Password" name="Password">
      </div>
 
     <div class="mb-3">

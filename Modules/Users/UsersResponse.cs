@@ -9,7 +9,6 @@ public class UserResponse : AuditableEntity
     public string UserName { get; set; } = null!;
     public string FirstName { get; set; } = null!;
     public string LastName { get; set; } = null!;
-    public string Password { get; set; } = null!;
     public IList<RoleResponse> Roles { get; set; } = null!;
     public bool IsActive { get; set; }
 }

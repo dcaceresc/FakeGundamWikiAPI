@@ -253,6 +253,28 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UsersPayloadExposesOnlyEntityBackedFieldsAndNeverAPassword()
+    {
+        await Login();
+        var response = await client.GetAsync("/api/users");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var users = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(JsonValueKind.Array, users.ValueKind);
+        Assert.NotEqual(0, users.GetArrayLength());
+        // The entity stores only HashPassword, so no response member may claim a password.
+        var userKeys = new[] { "created", "createdBy", "firstName", "isActive", "lastModified", "lastModifiedBy", "lastName", "roles", "userId", "userName" };
+        var roleKeys = new[] { "created", "createdBy", "isActive", "lastModified", "lastModifiedBy", "roleId", "roleName" };
+        foreach (var user in users.EnumerateArray())
+        {
+            Assert.Equal(userKeys, Keys(user));
+            var roles = user.GetProperty("roles");
+            Assert.Equal(JsonValueKind.Array, roles.ValueKind);
+            foreach (var role in roles.EnumerateArray())
+                Assert.Equal(roleKeys, Keys(role));
+        }
+    }
+
+    [Fact]
     public async Task OpenApiDocumentRequiresBearerAndKeepsItsApiPaths()
     {
         var response = await client.GetAsync("/openapi/v1.json");
