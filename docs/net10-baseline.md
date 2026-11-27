@@ -1,16 +1,13 @@
-# Referencia previa a .NET 10 (T1)
+# Referencia de comportamiento (línea base T1, ejecutada en .NET 10)
 
-Esta fase conserva .NET 8 y el comportamiento existente. Las pruebas HTTP usan SQLite temporal, migraciones reales, JWT y cookies reales; no deben ejecutarse contra la base del repositorio.
+Estas pruebas se escribieron contra .NET 8 para fijar el comportamiento y siguen ejecutándose sin cambios en .NET 10. Las pruebas HTTP usan SQLite temporal, migraciones reales, JWT y cookies reales; no deben ejecutarse contra la base del repositorio.
 
 ## Ejecutar las pruebas
 
-Requiere SDK y runtime ASP.NET Core 8. Se verificó la compilación original con SDK 8.0.428 y runtime 8.0.34. En esta máquina se instalaron localmente en `artifacts/dotnet8` (ignorado por Git); no se modificó la instalación del sistema.
+Requiere el SDK .NET 10 que fija `global.json`. La suite se validó por última vez con SDK 10.0.403.
 
 ```bash
-# Solo si se usa el SDK local de esta sesión:
-export DOTNET_ROOT="$PWD/artifacts/dotnet8"
-export PATH="$DOTNET_ROOT:$PATH"
-
+dotnet tool restore
 dotnet test FakeGundamWikiAPI.sln --configuration Release
 ```
 
@@ -79,8 +76,8 @@ No se restauró sobre el original. Estos archivos contienen datos de la aplicaci
 
 ## Hallazgos previos, fuera del alcance de T1
 
-- La compilación original pasó con cero errores y seis advertencias NU1903 (tres avisos repetidos entre restauración y compilación) sobre AutoMapper 14.0.0: [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh), [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff), [GHSA-rvv3-g6hj-g44x](https://github.com/advisories/GHSA-rvv3-g6hj-g44x).
+- La compilación original (T1) pasó con cero errores y seis advertencias NU1903 (tres avisos repetidos entre restauración y compilación) sobre AutoMapper 14.0.0: [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh), [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff), [GHSA-rvv3-g6hj-g44x](https://github.com/advisories/GHSA-rvv3-g6hj-g44x). Sigue pendiente: AutoMapper 15 y posteriores usan RPL 1.5.
 - La cuenta sembrada presenta una inconsistencia de contraseña/rol en `ApplicationDbContextInitialiser`; la suite prepara una cuenta independiente. No se corrigió ni se usó como credencial válida.
-- No se actualizaron framework, paquetes de producción, Docker ni migraciones. Las nuevas dependencias son exclusivamente del proyecto de pruebas.
+- No se actualizaron migraciones de datos. La solución y la aplicación ya apuntan a .NET 10; la verificación del contenedor quedó pendiente por permisos del socket de Docker.
 
 Los resultados y limitaciones finales de T1 se registran en `odd/tasks/net10-baseline.md`.
