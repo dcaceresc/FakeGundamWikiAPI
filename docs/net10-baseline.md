@@ -1,0 +1,86 @@
+# Referencia previa a .NET 10 (T1)
+
+Esta fase conserva .NET 8 y el comportamiento existente. Las pruebas HTTP usan SQLite temporal, migraciones reales, JWT y cookies reales; no deben ejecutarse contra la base del repositorio.
+
+## Ejecutar las pruebas
+
+Requiere SDK y runtime ASP.NET Core 8. Se verificó la compilación original con SDK 8.0.428 y runtime 8.0.34. En esta máquina se instalaron localmente en `artifacts/dotnet8` (ignorado por Git); no se modificó la instalación del sistema.
+
+```bash
+# Solo si se usa el SDK local de esta sesión:
+export DOTNET_ROOT="$PWD/artifacts/dotnet8"
+export PATH="$DOTNET_ROOT:$PATH"
+
+dotnet test FakeGundamWikiAPI.sln --configuration Release
+```
+
+Cada prueba crea su propia base y claves de protección de datos en un directorio temporal que elimina al finalizar. Los usuarios sintéticos se preparan con EF; las comprobaciones de comportamiento se realizan por HTTP. No hay sustitutos de autenticación. Las instancias se ejecutan secuencialmente porque `SiteConfig` es estático.
+
+Para comprobar el arranque y las rutas sobre una restauración existente:
+
+```bash
+BASELINE_RECOVERY_DB="$PWD/artifacts/backups/20261127T025722Z/recovery-check.db" \
+  dotnet test FakeGundamWikiAPI.sln --configuration Release --no-restore
+```
+
+La variable es opcional. La suite copia ese archivo a una base temporal exclusiva antes del arranque; nunca abre el archivo suministrado para escritura.
+
+## Contratos caracterizados
+
+| Área | Comportamiento que debe conservarse |
+|---|---|
+| Universos | JWT obligatorio; consultas JSON; inexistente devuelve 404; creación devuelve 201 y `Location` relativo |
+| Escritura | Actualización y auditoría; ID discordante devuelve 400 con el mensaje actual y no modifica la consulta ni el listado |
+| Eliminación | DELETE alterna `isActive`, devuelve 204 y no elimina la entidad; el listado incluye inactivos |
+| Login API | Éxito devuelve `accessToken` y `refreshTokenValue`; usuario desconocido 404, contraseña incorrecta 401 |
+| Renovación | Éxito devuelve `accessToken` y `refreshToken`; reutilizar el token anterior revoca todos los refresh tokens del usuario |
+| Administración MVC | Anónimo redirige a `/Admin`; formulario requiere antiforgery; login emite cookie; el JWT no se prueba contra las vistas MVC |
+| Swagger | Rutas de autenticación/universos y esquema Bearer presentes |
+| Recuperación | Una copia restaurada sirve exactamente las filas de universo que contenía antes de arrancar |
+
+Las fechas, IDs y tokens variables no se comparan literalmente. La suite comprueba forma, identidad y efectos observables. Universos representa el flujo CRUD; no es cobertura exhaustiva de todos los módulos ni de todas las ramas de autenticación, y Swagger solo se comprueba en esas rutas.
+
+## Respaldo y recuperación
+
+Se utilizó SQLite Online Backup API con origen de solo lectura, no una copia directa de un archivo potencialmente activo. Archivos locales privados, excluidos de Git:
+
+- `artifacts/backups/20261127T025722Z/FakeGundamWikiAPI.db`
+- `artifacts/backups/20261127T025722Z/recovery-check.db`
+- `artifacts/backups/20261127T025722Z/verification.json`
+- `artifacts/backups/20261127T025722Z/verification-recheck.json`
+
+El respaldo y la restauración pasaron `PRAGMA integrity_check`; se compararon esquema, conteos de las 17 tablas y el volcado lógico completo de respaldo/restauración. SHA-256 del respaldo: `63c0cf70309b594c06b2503f02fe3ac1a5e10db3758eabac3327b0504ac50c90`. La comprobación posterior registra además el SHA-256 de la base original (`7d54ce5b…d4758`) y confirma que coincide con `HEAD`: la base del repositorio no cambió.
+
+La comprobación de recuperación de la suite compara las filas de universo servidas por HTTP con las leídas de la copia antes de arrancar. Sin `BASELINE_RECOVERY_DB`, la base se migra vacía y la comprobación exige una lista vacía; con la variable, exige exactamente los nombres contenidos en la copia.
+
+Para generar otro respaldo consistente en un destino nuevo, sin sobrescribir el original:
+
+```bash
+mkdir -m 700 -p artifacts/backups
+python3 - <<'PY'
+import pathlib, sqlite3, tempfile, os
+source = pathlib.Path('FakeGundamWikiAPI.db').resolve()
+directory = pathlib.Path(tempfile.mkdtemp(prefix='baseline-', dir='artifacts/backups'))
+backup, restored = directory / 'backup.db', directory / 'restored.db'
+with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True) as src, sqlite3.connect(backup) as dst:
+    src.backup(dst)
+    assert dst.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
+with sqlite3.connect(backup) as src, sqlite3.connect(restored) as dst:
+    src.backup(dst)
+    assert dst.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
+    assert list(src.iterdump()) == list(dst.iterdump())
+for path in (backup, restored):
+    os.chmod(path, 0o600)
+print(directory)
+PY
+```
+
+No se restauró sobre el original. Estos archivos contienen datos de la aplicación: mantenerlos privados. Un respaldo local no protege frente a pérdida del disco; copiarlo fuera de esta máquina o desplegarlo requiere una decisión aparte.
+
+## Hallazgos previos, fuera del alcance de T1
+
+- La compilación original pasó con cero errores y seis advertencias NU1903 (tres avisos repetidos entre restauración y compilación) sobre AutoMapper 14.0.0: [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh), [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff), [GHSA-rvv3-g6hj-g44x](https://github.com/advisories/GHSA-rvv3-g6hj-g44x).
+- La cuenta sembrada presenta una inconsistencia de contraseña/rol en `ApplicationDbContextInitialiser`; la suite prepara una cuenta independiente. No se corrigió ni se usó como credencial válida.
+- No se actualizaron framework, paquetes de producción, Docker ni migraciones. Las nuevas dependencias son exclusivamente del proyecto de pruebas.
+
+Los resultados y limitaciones finales de T1 se registran en `odd/tasks/net10-baseline.md`.
