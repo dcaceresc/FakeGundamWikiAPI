@@ -253,11 +253,19 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SwaggerSecurityRequirementKeepsBearerScheme()
+    public async Task OpenApiDocumentRequiresBearerAndKeepsItsApiPaths()
     {
-        var response = await client.GetAsync("/swagger/v1/swagger.json");
+        var response = await client.GetAsync("/openapi/v1.json");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType!.MediaType);
         var document = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var paths = document.GetProperty("paths");
+        foreach (var path in new[] { "/api/auth/login", "/api/auth/refreshToken", "/api/universes", "/api/universes/{id}" })
+            Assert.True(paths.TryGetProperty(path, out _), path);
+        var bearer = document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("http", bearer.GetProperty("type").GetString());
+        Assert.Equal("Bearer", bearer.GetProperty("scheme").GetString());
+        Assert.Equal("JWT", bearer.GetProperty("bearerFormat").GetString());
         var requirement = Assert.Single(document.GetProperty("security").EnumerateArray());
         Assert.True(requirement.TryGetProperty("Bearer", out var scopes),
             "The global security requirement must reference the Bearer scheme, as on .NET 8.");
@@ -266,18 +274,12 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SwaggerRetainsItsApiPathsAndBearerScheme()
+    public async Task ScalarUiServesHtml()
     {
-        var response = await client.GetAsync("/swagger/v1/swagger.json");
+        var response = await client.GetAsync("/scalar/v1");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var document = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var paths = document.GetProperty("paths");
-        foreach (var path in new[] { "/api/auth/login", "/api/auth/refreshToken", "/api/universes", "/api/universes/{id}" })
-            Assert.True(paths.TryGetProperty(path, out _), path);
-        var bearer = document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
-        Assert.Equal("http", bearer.GetProperty("type").GetString());
-        // Swashbuckle emits the configured Scheme value verbatim; pin the observed casing.
-        Assert.Equal("Bearer", bearer.GetProperty("scheme").GetString());
-        Assert.Equal("JWT", bearer.GetProperty("bearerFormat").GetString());
+        Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<div id=\"app\">", html);
     }
 }

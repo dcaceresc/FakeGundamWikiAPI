@@ -32,10 +32,10 @@ La variable es opcional. La suite copia ese archivo a una base temporal exclusiv
 | Login API | Éxito devuelve `accessToken` y `refreshTokenValue`; usuario desconocido 404, contraseña incorrecta 401 |
 | Renovación | Éxito devuelve `accessToken` y `refreshToken`; reutilizar un token ya usado revoca todos los refresh tokens del usuario, incluidos los de otra sesión de login |
 | Administración MVC | Anónimo redirige a `/Admin`; formulario requiere antiforgery; login emite cookie; el JWT no se prueba contra las vistas MVC |
-| Swagger | Rutas de autenticación/universos y esquema Bearer (`type: http`, `scheme: Bearer`, `bearerFormat: JWT`) presentes |
+| Documentación | Documento OpenAPI servido con rutas de autenticación/universos y esquema Bearer (`type: http`, `scheme: Bearer`, `bearerFormat: JWT`) en el requisito global; interfaz de Scalar en `/scalar/v1` |
 | Recuperación | Una copia restaurada sirve exactamente las filas de universo que contenía antes de arrancar |
 
-Las fechas, IDs y tokens variables no se comparan literalmente. La suite comprueba forma, identidad y efectos observables. Universos representa el flujo CRUD; no es cobertura exhaustiva de todos los módulos ni de todas las ramas de autenticación, y Swagger solo se comprueba en esas rutas.
+Las fechas, IDs y tokens variables no se comparan literalmente. La suite comprueba forma, identidad y efectos observables. Universos representa el flujo CRUD; no es cobertura exhaustiva de todos los módulos ni de todas las ramas de autenticación, y la documentación solo se comprueba en esas rutas.
 
 ## Respaldo y recuperación
 

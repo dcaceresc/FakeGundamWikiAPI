@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -12,9 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews(); // MVC
 builder.Services.AddControllers();        // API
-builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddCarter();
-builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options => options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
@@ -63,30 +62,39 @@ builder.Services.AddAuthorization(options =>
 });
 
 
-builder.Services.AddSwaggerGen(c =>
+builder.Services.AddOpenApi(options =>
 {
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info = new OpenApiInfo
+        {
+            Title = "FakeGundamWikiAPI",
+            Version = "v1"
+        };
 
-    c.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "FakeGundamWikiAPI",
-        Version = "v1"
-    });
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Scheme = "Bearer",
-        BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Name = "Authorization",
-        Description = "Bearer Authentication with JWT Token",
-        Type = SecuritySchemeType.Http
-    });
-    c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Scheme = "Bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Name = "Authorization",
+            Description = "Bearer Authentication with JWT Token",
+            Type = SecuritySchemeType.Http
+        };
+
+        document.Security ??= [];
+        document.Security.Add(new OpenApiSecurityRequirement
         {
             {
                 new OpenApiSecuritySchemeReference("Bearer", document),
                 new List<string>()
             }
         });
+
+        return Task.CompletedTask;
+    });
 });
 
 
@@ -104,8 +112,8 @@ if (!app.Environment.IsDevelopment())
 await app.InitialiseDatabaseAsync();
 await app.InitialiseConfigurationAsync();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
