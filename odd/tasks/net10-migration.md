@@ -1,0 +1,22 @@
+# Migración a .NET 10
+Scope: move the application and its characterization suite from net8.0 to net10.0 without changing observable API, auth or data behavior.
+
+## Specs
+- S1: "haz un plan para actualizar a net 10".
+- S2: Phase 2 del plan aprobado: "Cambiar `net8.0` por `net10.0`", "Actualizar JWT Bearer y los paquetes EF Core a versiones estables compatibles de la línea 10.0.x", "Alinear la herramienta EF", "Revisar compatibilidad y vulnerabilidades de Carter, Swashbuckle y los paquetes IdentityModel", "Añadir `global.json` para seleccionar explícitamente el SDK 10".
+- S3: Phase 3 del plan: "Ajustar `Program.cs` únicamente donde sea necesario", "Mantener rutas, contratos JSON y permisos existentes".
+- S4: Criterio de aceptación: "Restauración, compilación Release, pruebas y publicación correctas"; "Autenticación y autorización sin cambios involuntarios".
+- S5: Phase 5: imágenes del `Dockerfile` a .NET 10 y actualización del `README.md`.
+
+## Tasks
+- T2.1 [S2] Pin SDK, move both projects to net10.0 and update the non-AutoMapper packages and the EF tool. Route: inline. Status: done. Commit: 231398a.
+- T2.2 [S3] Adapt Program.cs/OpenAPI code to the new package APIs without changing routes or contracts. Route: inline. Status: done. Commit: 231398a.
+- T2.3 [S4] Run the characterization suite on .NET 10 and confirm 8/8 unchanged. Route: inline. Status: done. Commit: 231398a.
+- T2.4 [S5] Update Dockerfile and README, verify publish and container build. Route: inline. Status: done with one gap: publish probed, container build blocked by Docker socket permissions. Commit: ed3ec2e, 9f7bcd3.
+
+## Log
+- L1: User: "continua", after the T1 close proposed T2.
+- L2: Available stable lines checked: EF Core, JwtBearer and dotnet-ef 10.0.15; Carter 10.0.0 (net10.0 only); Swashbuckle 10.3.1 (net8/9/10); IdentityModel 8.23.0. AutoMapper 15+ moved to RPL 1.5, so it is a separate licensing decision and stays at 14.0.0 until the user chooses.
+- L3: The .NET 8 baseline from T1 stays as the reference; after T2 the same suite must pass on .NET 10. Tests are not rewritten to fit the upgrade unless the framework forces a contract change, which must then be reported.
+- L4: Verified on .NET 10: restore, Release build 0 errors, suite 8/8 fresh and 8/8 on the restored copy, unchanged tests. Published output probed: swagger 200, anon API 401, admin login 200, no startup errors. Carter 10.0.0 marks CarterModule obsolete across the 9 modules; kept as-is (compiles) and recorded as follow-up instead of widening this migration. Docker image build could not run: docker socket permission denied, so the Dockerfile and .dockerignore changes are unverified at runtime while the same publish path was verified locally.
+- L5: Slice grows past ~400 lines again; the delivery shape stays undecided until the user asks to publish.
