@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "manufacturers";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/manufacturers", "Get all manufacturers", "GetManufacturers"),
+        ("GET", "/api/manufacturers/{id}", "Get a single manufacturer", "GetManufacturerById"),
+        ("POST", "/api/manufacturers", "Create a new manufacturer", "CreateManufacturer"),
+        ("PUT", "/api/manufacturers/{id}", "Update a manufacturer", "UpdateManufacturer"),
+        ("DELETE", "/api/manufacturers/{id}", "Active/Inactive a manufacturer", "ToggleManufacturer"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all manufacturers</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturers",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single manufacturer</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturerById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new manufacturer</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateManufacturer",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a manufacturer</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateManufacturer",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a manufacturer</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleManufacturer",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

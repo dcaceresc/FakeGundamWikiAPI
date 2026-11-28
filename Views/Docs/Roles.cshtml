@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "roles";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/roles", "Get all roles", "GetRoles"),
+        ("GET", "/api/roles/{id}", "Get a single role", "GetRoleById"),
+        ("POST", "/api/roles", "Create a new role", "CreateRole"),
+        ("PUT", "/api/roles", "Update a role", "UpdateRole"),
+        ("DELETE", "/api/roles/{id}", "Active/Inactive a role", "ToggleRole"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all roles</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetRoles",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single role</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetRoleById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new role</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateRole",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a role</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateRole",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a role</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleRole",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

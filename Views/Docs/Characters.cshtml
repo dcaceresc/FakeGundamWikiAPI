@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "characters";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/characters", "Get all characters", "GetCharacters"),
+        ("GET", "/api/characters/{id}", "Get a single character", "GetCharacterById"),
+        ("POST", "/api/characters", "Create a new character", "CreateCharacter"),
+        ("PUT", "/api/characters/{id}", "Update a character", "UpdateCharacter"),
+        ("DELETE", "/api/characters/{id}", "Active/Inactive a character", "ToggleCharacter"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all characters</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacters",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single character</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacterById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new character</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateCharacter",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a character</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateCharacter",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a character</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleCharacter",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

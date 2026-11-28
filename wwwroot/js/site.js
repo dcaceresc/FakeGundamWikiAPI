@@ -249,6 +249,179 @@ function modalOpen(route, titulo, size, xclose, scroll) {
 })()
 
 /*!
+ * Documentation tabs: one operation panel at a time.
+ *
+ * The markup already carries the tab roles and the first tab selected, so a
+ * reader without this script still sees the first operation. Here the roving
+ * tabindex, the panel switching and the arrow/Home/End keys are wired up.
+ * No dependency and no inline handler.
+ */
+;(() => {
+    'use strict'
+
+    const setupTablist = tablist => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'))
+        if (tabs.length === 0) {
+            return
+        }
+
+        const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls') || ''))
+
+        const select = (tab, moveFocus) => {
+            const index = tabs.indexOf(tab)
+            if (index < 0) {
+                return
+            }
+
+            tabs.forEach((other, position) => {
+                const chosen = position === index
+                other.setAttribute('aria-selected', String(chosen))
+                // Roving tabindex: only the selected tab sits in the tab order.
+                other.tabIndex = chosen ? 0 : -1
+                if (panels[position]) {
+                    panels[position].hidden = !chosen
+                }
+            })
+
+            if (moveFocus) {
+                tab.focus()
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => select(tab, false))
+
+            tab.addEventListener('keydown', event => {
+                const index = tabs.indexOf(tab)
+                let next = null
+
+                switch (event.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        next = tabs[(index + 1) % tabs.length]
+                        break
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        next = tabs[(index - 1 + tabs.length) % tabs.length]
+                        break
+                    case 'Home':
+                        next = tabs[0]
+                        break
+                    case 'End':
+                        next = tabs[tabs.length - 1]
+                        break
+                    default:
+                        return
+                }
+
+                event.preventDefault()
+                select(next, true)
+            })
+        })
+
+        // The server marks the first tab selected; keep panels in step with it.
+        select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false)
+    }
+
+    const setup = () => {
+        document.querySelectorAll('[data-tablist]').forEach(setupTablist)
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()
+
+/*!
+ * Rail documentation menu: the chevron under "Docs" is a disclosure.
+ *
+ * The "Docs" link and the resource entries next to it stay plain anchors, so
+ * the rail navigates without this script; the menu itself is server rendered
+ * and hidden, and this script only opens, positions and closes it. It escapes
+ * the rail's scroll container by being fixed-positioned, so it is measured and
+ * placed when it opens and closes on Escape, outside clicks, scroll and resize.
+ */
+;(() => {
+    'use strict'
+
+    const setup = () => {
+        const toggle = document.querySelector('[data-rail-docs-toggle]')
+        if (!toggle) {
+            return
+        }
+
+        const menu = document.getElementById(toggle.getAttribute('aria-controls') || '')
+        if (!menu) {
+            return
+        }
+
+        const edge = 12
+
+        const place = () => {
+            const rail = toggle.closest('.app-rail')
+            const stacked = rail ? window.getComputedStyle(rail).flexDirection !== 'row' : true
+            const rect = toggle.getBoundingClientRect()
+            const top = stacked ? rect.top : rect.bottom + 6
+            const left = stacked ? rect.right + 8 : rect.left
+
+            menu.style.top = `${Math.max(edge, Math.min(top, window.innerHeight - menu.offsetHeight - edge))}px`
+            menu.style.left = `${Math.max(edge, Math.min(left, window.innerWidth - menu.offsetWidth - edge))}px`
+        }
+
+        const setOpen = open => {
+            toggle.setAttribute('aria-expanded', String(open))
+            menu.hidden = !open
+            if (open) {
+                place()
+            }
+        }
+
+        toggle.addEventListener('click', () => setOpen(menu.hidden))
+
+        menu.addEventListener('click', event => {
+            if (event.target instanceof Element && event.target.closest('a')) {
+                setOpen(false)
+            }
+        })
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !menu.hidden) {
+                event.preventDefault()
+                setOpen(false)
+                toggle.focus()
+            }
+        })
+
+        document.addEventListener('click', event => {
+            if (menu.hidden || !(event.target instanceof Element)) {
+                return
+            }
+            if (toggle.contains(event.target) || menu.contains(event.target)) {
+                return
+            }
+            setOpen(false)
+        })
+
+        const close = () => {
+            if (!menu.hidden) {
+                setOpen(false)
+            }
+        }
+
+        window.addEventListener('resize', close)
+        document.addEventListener('scroll', close, true)
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()
+
+/*!
  * Listing search: the five record listings filter their own rows as the
  * operator types. Case-insensitive, announced through a polite live region,
  * and an explicit no-match state that leaves the server-rendered empty state

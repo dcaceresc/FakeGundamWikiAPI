@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "series";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/series", "Get all series", "GetSeries"),
+        ("GET", "/api/series/{id}", "Get a single series", "GetSerieById"),
+        ("POST", "/api/series", "Create a new series", "CreateSerie"),
+        ("PUT", "/api/series/{id}", "Update a series", "UpdateSerie"),
+        ("DELETE", "/api/series/{id}", "Delete a series", "ToggleSerie"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all series</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSeries",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single serie</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSerieById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new serie</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateSerie",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a serie</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateSerie",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Delete a serie</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleSerie",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

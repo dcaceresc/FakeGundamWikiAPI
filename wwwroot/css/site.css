@@ -483,6 +483,107 @@ a {
   font-weight: 650;
 }
 
+/* Docs disclosure ---------------------------------------------------------
+
+   "Docs" stays a plain link, so the rail keeps navigating without JavaScript.
+   The chevron under it opens the list of documentation pages; the list is
+   position: fixed because the rail is its own scroll container and would clip
+   an absolutely positioned panel. The script places it next to the entry.
+   -------------------------------------------------------------------------- */
+
+.rail-docs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rail-docs__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  margin-bottom: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gw-radius-sm);
+  background: transparent;
+  color: var(--gw-ink-3);
+  cursor: pointer;
+}
+
+.rail-docs__toggle i {
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.12s ease;
+}
+
+.rail-docs__toggle:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.rail-docs__toggle[aria-expanded="true"] {
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+}
+
+.rail-docs__toggle[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
+.rail-menu {
+  position: fixed;
+  top: var(--gw-topbar-height);
+  left: calc(var(--gw-rail-width) + 8px);
+  z-index: 1051;
+  min-width: 216px;
+  max-height: min(70vh, 420px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
+  list-style: none;
+}
+
+.rail-menu[hidden] {
+  display: none;
+}
+
+.rail-menu__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 4px;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+  text-decoration: none;
+}
+
+.rail-menu__link i {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--gw-ink-3);
+}
+
+.rail-menu__link:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.rail-menu__link[aria-current="page"] {
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+  font-weight: 650;
+}
+
+.rail-menu__link[aria-current="page"] i {
+  color: var(--gw-accent);
+}
+
 /* Content ----------------------------------------------------------------- */
 
 .app-body {
@@ -549,52 +650,6 @@ a {
 #modal .modal-title {
   font-size: var(--gw-text-md);
   font-weight: 660;
-}
-
-/* Administrator drawer ---------------------------------------------------- */
-
-.admin-drawer {
-  --bs-offcanvas-width: min(380px, 92vw);
-  background: var(--gw-surface);
-  color: var(--gw-ink);
-}
-
-.admin-drawer .offcanvas-header {
-  border-bottom: 1px solid var(--gw-line);
-}
-
-.admin-drawer .offcanvas-title {
-  font-size: var(--gw-text-md);
-  font-weight: 660;
-}
-
-.admin-drawer h2 {
-  color: var(--gw-ink-3);
-  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.admin-drawer .list-group {
-  --bs-list-group-bg: var(--gw-surface-2);
-  --bs-list-group-border-color: var(--gw-line);
-  --bs-list-group-color: var(--gw-ink);
-  --bs-list-group-action-hover-bg: var(--gw-hover);
-  --bs-list-group-action-hover-color: var(--gw-ink);
-}
-
-.admin-drawer .list-group-item {
-  padding: 0;
-}
-
-.admin-drawer .list-group-item .nav-link {
-  padding: 10px 12px;
-  color: var(--gw-ink);
-  font-size: var(--gw-text-sm);
-}
-
-.admin-drawer .list-group-item .nav-link:hover {
-  color: var(--gw-accent);
 }
 
 /* Responsive shell -------------------------------------------------------- */
@@ -680,6 +735,19 @@ a {
   .rail-link {
     min-width: 54px;
     padding: 6px 4px;
+  }
+
+  /* The rail runs horizontally here, so the Docs chevron sits beside the
+     entry instead of under it and the strip keeps one row height. */
+  .rail-docs {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .rail-docs__toggle {
+    width: 22px;
+    min-height: 0;
+    margin: 0 0 0 2px;
   }
 
   .app-body {
@@ -798,32 +866,82 @@ a {
   text-transform: uppercase;
 }
 
-/* Dense list of operations. */
-.doc-ops {
+/* Operations as tabs: the reader sees one operation at a time, scans the verb
+   and the path on every tab, and moves between them with the arrow keys. */
+.doc-tabs {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  min-width: 0;
 }
 
-.doc-op {
-  padding: 12px 14px 14px;
-  border: 1px solid var(--gw-line);
-  border-radius: var(--gw-radius);
-  background: var(--gw-surface);
-}
-
-.doc-op__head {
+.doc-tablist {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 10px;
+  align-items: flex-end;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--gw-line);
 }
 
-.doc-op h2.doc-op__title {
-  margin: 0;
+.doc-tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: -1px;
+  padding: 7px 10px 8px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-sm)/1.15 var(--gw-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.doc-tab:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.doc-tab[aria-selected="true"] {
+  border-bottom-color: var(--gw-accent);
+  color: var(--gw-ink);
+}
+
+.doc-tab__verb {
+  padding: 2px 5px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 3px;
+  background: var(--gw-surface-2);
+  color: var(--gw-ink-2);
+  font: 700 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.06em;
+}
+
+.doc-tab[aria-selected="true"] .doc-tab__verb {
+  border-color: var(--gw-accent);
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+}
+
+.doc-tab__path {
+  color: var(--gw-ink-2);
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+.doc-tab[aria-selected="true"] .doc-tab__path {
+  color: var(--gw-ink);
+}
+
+.doc-tabpanel {
+  min-width: 0;
+  padding: 14px 0 0;
+}
+
+.doc-tabpanel h3.doc-op__title {
+  margin: 0 0 10px;
   font-size: var(--gw-text-md);
   font-weight: 650;
   line-height: var(--gw-leading-tight);
@@ -1006,8 +1124,8 @@ a {
     padding: 13px 14px;
   }
 
-  .doc-op {
-    padding: 11px 11px 13px;
+  .doc-tab {
+    padding: 6px 8px 7px;
   }
 
   .doc-code__pre {
@@ -1037,7 +1155,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 1180px;
+  min-width: 0;
 }
 
 .maint-header {
@@ -1417,7 +1535,13 @@ a {
   font: 600 var(--gw-text-xs)/1.5 var(--gw-sans);
 }
 
-/* Forms: the modal fragments and the standalone login card share this chrome. */
+/* Forms: the modal fragments and the standalone login card share this chrome.
+   Input rows keep a reading measure of their own; the page keeps none, so a
+   record table can use the whole content width inside its scroll container. */
+.maint-form {
+  max-width: 64rem;
+}
+
 .maint-form .form-label {
   margin-bottom: 4px;
   color: var(--gw-ink-2);

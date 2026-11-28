@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "users";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/users", "Get all users", "GetUsers"),
+        ("GET", "/api/users/{id}", "Get a single user", "GetUserById"),
+        ("POST", "/api/users", "Create a new user", "CreateUser"),
+        ("PUT", "/api/users/{id}", "Update a user", "UpdateUser"),
+        ("DELETE", "/api/users/{id}", "Active/Inactive a user", "ToggleUser"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all users</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUsers",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single user</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUserById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new user</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUser",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a user</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUser",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a user</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUser",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

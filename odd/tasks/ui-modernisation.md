@@ -73,3 +73,4 @@ User feedback: remove the "Areas" button and the offcanvas it opens; render the 
 
 ### Tasks
 - T5.1 [S17-S20] Implement the four refinements without touching routes, forms or server behaviour. Route: delegated writer. Status: in progress. Commit: pending.
+- L22: T5.1 done: the Areas control and its offcanvas drawer are gone (0 hooks in the shared header), documentation operations render as an ARIA tablist with roving tabindex, arrows/Home/End and a `<noscript>` fallback that stacks the panels, `.maint-page` lost its max width with the form measure moved to `.maint-form`, and the rail "Docs" entry is a server-rendered disclosure with `aria-expanded`, `aria-current`, Escape and outside-click handling. Verified over 6 routes × 2 widths × 2 themes: 24 combinations, no console errors, no overflow, tabs switch by click and keyboard, Copy and the response toggle still work inside tabs, AA contrast. Suite 16/16.

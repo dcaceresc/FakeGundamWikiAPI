@@ -40,10 +40,6 @@
                 <i class="bi bi-shield-lock" aria-hidden="true"></i>
                 <span class="topbar-link__text">Admin</span>
             </a>
-            <button class="topbar-link" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
-                <i class="bi bi-list" aria-hidden="true"></i>
-                <span class="topbar-link__text">Areas</span>
-            </button>
         }
         <a class="topbar-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank" rel="noopener">
             <i class="bi bi-github" aria-hidden="true"></i>
@@ -92,9 +88,64 @@
         <a class="rail-link" asp-controller="Home" asp-action="Index" aria-current="@Current("", "Home", "Index")">
             <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
         </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
-            <i class="bi bi-journal-text" aria-hidden="true"></i><span>Docs</span>
-        </a>
+        @* Docs is a disclosure: the link itself keeps working without JavaScript,
+           and the chevron under it opens the list of documentation pages. *@
+        <div class="rail-docs">
+            <a class="rail-link" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
+                <i class="bi bi-journal-text" aria-hidden="true"></i><span>Docs</span>
+            </a>
+            <button class="rail-docs__toggle" type="button" data-rail-docs-toggle aria-controls="railDocsMenu" aria-expanded="false">
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                <span class="visually-hidden">Documentation options</span>
+            </button>
+            <ul class="rail-menu" id="railDocsMenu" aria-label="Documentation" hidden>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
+                        <i class="bi bi-person-check" aria-hidden="true"></i>Auth
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="MobileSuits" aria-current="@Current("", "Docs", "MobileSuits")">
+                        <i class="bi bi-robot" aria-hidden="true"></i>Mobile suits
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Characters" aria-current="@Current("", "Docs", "Characters")">
+                        <i class="bi bi-person" aria-hidden="true"></i>Characters
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Series" aria-current="@Current("", "Docs", "Series")">
+                        <i class="bi bi-tv" aria-hidden="true"></i>Series
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Universes" aria-current="@Current("", "Docs", "Universes")">
+                        <i class="bi bi-globe2" aria-hidden="true"></i>Universes
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Manufacturers" aria-current="@Current("", "Docs", "Manufacturers")">
+                        <i class="bi bi-building-gear" aria-hidden="true"></i>Manufacturers
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Affiliations" aria-current="@Current("", "Docs", "Affiliations")">
+                        <i class="bi bi-people" aria-hidden="true"></i>Affiliations
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Roles" aria-current="@Current("", "Docs", "Roles")">
+                        <i class="bi bi-person-fill-gear" aria-hidden="true"></i>Roles
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-menu__link" asp-controller="Docs" asp-action="Users" aria-current="@Current("", "Docs", "Users")">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>Users
+                    </a>
+                </li>
+            </ul>
+        </div>
     </div>
 
     <div class="rail-group">
@@ -147,49 +198,3 @@
 </nav>
 
 <p id="theme-status" class="visually-hidden" role="status" aria-live="polite"></p>
-
-@if (!isAdministrator)
-{
-    <div class="offcanvas offcanvas-end admin-drawer" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="offcanvasExampleLabel">Administración</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body">
-            <div class="mb-3">
-                <h2 class="mb-3">Gestion de Usuarios y Permisos</h2>
-
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Security" asp-controller="Users" asp-action="Index">
-                            <i class="bi bi-person"></i>
-                            Usuarios del Sistema
-                        </a>
-                    </li>
-
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Security" asp-controller="Roles" asp-action="Index">
-                            <i class="bi bi-person-gear"></i>
-                            Permisos del Sistema
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="mb-3">
-                <h2 class="mb-3">Mantenedores</h2>
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index">Configurations</a>
-                    </li>
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="Examples" asp-action="Index">Examples</a>
-                    </li>
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index">ExampleTypes</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-}
