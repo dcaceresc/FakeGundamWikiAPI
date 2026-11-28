@@ -1,30 +1,38 @@
-﻿<h2>Example Code</h2>
+﻿<section class="home-section" aria-labelledby="home-example-code">
+    <header class="home-section__head">
+        <h2 class="home-section__title" id="home-example-code">Example Code</h2>
+        <p class="home-section__lead">
+            Read the first mobile suit with the credentials a bearer token carries. The sample runs
+            against this deployment; <strong>Try it</strong> signs in and prints the JSON response.
+        </p>
+    </header>
 
-<div class="bg-body-tertiary border rounded-3 mb-3">
-    <pre>
-        <code>
-fetch('@SiteConfig.SiteUrl/api/mobile-suits/1', {
-method: 'GET',
-headers: {
-    'Authorization': 'Bearer YOUR_TOKEN_HERE',
-    'Content-Type': 'application/json'
+    <div class="doc-code">
+        <div class="doc-code__bar">
+            <span class="doc-code__label">JavaScript</span>
+        </div>
+        <pre class="doc-code__pre"><code>fetch('@SiteConfig.SiteUrl/api/mobile-suits/1', {
+    method: 'GET',
+    headers: {
+        'Authorization': 'Bearer YOUR_TOKEN_HERE',
+        'Content-Type': 'application/json'
     }
 })
 .then(res => res.json())
 .then(json => console.log(json))
-.catch(err => console.error('Error:', err));
-        </code> 
-    </pre>
-</div>
+.catch(err => console.error('Error:', err));</code></pre>
+    </div>
 
-<button class="btn btn-primary mb-3" onclick="getAccessToken()">
-    <i class="bi bi-play-fill"></i>
-    Try it
-</button>
+    <p class="home-code__actions">
+        <button class="btn home-btn home-btn--primary" type="button" onclick="getAccessToken()">
+            <i class="bi bi-play-fill" aria-hidden="true"></i> Try it
+        </button>
+    </p>
 
-<div class="bg-body-tertiary border rounded-3 mb-3" hidden id="ExampleCodeDiv">
-    <pre>
-        <code id="exampleCode">
-        </code>
-    </pre>
-</div>
+    <div class="doc-code doc-code--output" hidden id="ExampleCodeDiv">
+        <div class="doc-code__bar">
+            <span class="doc-code__label">Response</span>
+        </div>
+        <pre class="doc-code__pre"><code id="exampleCode"></code></pre>
+    </div>
+</section>

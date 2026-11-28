@@ -274,7 +274,9 @@ a {
   margin-left: auto;
 }
 
-.theme-toggle {
+/* The theme switch and the top-bar links share the same chrome. */
+.theme-toggle,
+.topbar-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -285,16 +287,20 @@ a {
   background: var(--gw-surface);
   color: var(--gw-ink);
   font: 600 13px/1 var(--gw-sans);
+  text-decoration: none;
   cursor: pointer;
 }
 
-.theme-toggle i {
+.theme-toggle i,
+.topbar-link i {
   font-size: 15px;
   line-height: 1;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.topbar-link:hover {
   background: var(--gw-hover);
+  color: var(--gw-ink);
 }
 
 .theme-toggle[aria-pressed="true"] {
@@ -303,12 +309,106 @@ a {
   color: var(--gw-accent);
 }
 
+/* Account chip: a button that opens the account menu. */
+.topbar-user {
+  position: relative;
+}
+
 .userchip {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 32px;
+  padding: 0 9px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
   color: var(--gw-ink-2);
+  font: 600 var(--gw-text-sm)/1 var(--gw-sans);
+  cursor: pointer;
+}
+
+.userchip:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.userchip[aria-expanded="true"] {
+  border-color: var(--gw-accent);
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+}
+
+.userchip--static {
+  cursor: default;
+}
+
+.userchip__name {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userchip__chevron {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.userchip-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1050;
+  min-width: 208px;
+  padding: 6px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
+}
+
+.userchip-menu[hidden] {
+  display: none;
+}
+
+.userchip-menu__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid var(--gw-line);
+}
+
+.userchip-menu__label {
+  color: var(--gw-ink-3);
+  font: 600 var(--gw-text-2xs)/1.2 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.userchip-menu__name {
+  color: var(--gw-ink);
   font-size: var(--gw-text-sm);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.userchip-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+  text-decoration: none;
+}
+
+.userchip-menu__item:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
 }
 
 .avatar {
@@ -351,10 +451,6 @@ a {
   padding-bottom: 0;
   margin-bottom: 0;
   border-bottom: 0;
-}
-
-.rail-group--end {
-  margin-top: auto;
 }
 
 .rail-link {
@@ -519,6 +615,26 @@ a {
     display: none;
   }
 
+  /* The labels stay in the accessible name while the bar keeps its width. */
+  .topbar-link__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .topbar-link {
+    padding: 0 9px;
+  }
+
+  .userchip__name {
+    max-width: 10ch;
+  }
+
   .app-main {
     padding: 14px;
   }
@@ -561,11 +677,6 @@ a {
     border-bottom: 0;
   }
 
-  .rail-group--end {
-    margin-top: 0;
-    margin-left: auto;
-  }
-
   .rail-link {
     min-width: 54px;
     padding: 6px 4px;
@@ -585,11 +696,14 @@ a {
    tokens above, so both colour modes come for free.
    -------------------------------------------------------------------------- */
 
+/* The content area uses the full width it is given: no fixed measure with a
+   dead column beside it. Reading measure is bounded on the prose and on the
+   code lines instead of on the page container. */
 .doc-page {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 1080px;
+  min-width: 0;
 }
 
 .doc-hero {
@@ -682,65 +796,6 @@ a {
   font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
   letter-spacing: 0.09em;
   text-transform: uppercase;
-}
-
-/* Dense list of resources on the documentation index. */
-.doc-resources {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.doc-resource {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--gw-line);
-  border-radius: var(--gw-radius-sm);
-  background: var(--gw-surface);
-  color: var(--gw-ink);
-  text-decoration: none;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.doc-resource:hover {
-  background: var(--gw-hover);
-  border-color: var(--gw-line-2);
-  color: var(--gw-ink);
-}
-
-.doc-resource > .bi {
-  flex: none;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--gw-accent);
-}
-
-.doc-resource__text {
-  min-width: 0;
-}
-
-.doc-resource__name {
-  display: block;
-  font-size: var(--gw-text-sm);
-  font-weight: 600;
-}
-
-.doc-resource__path {
-  display: block;
-  color: var(--gw-ink-3);
-  font: var(--gw-text-2xs)/1.5 var(--gw-mono);
-  overflow-wrap: anywhere;
-}
-
-.doc-resource__chevron {
-  margin-left: auto;
-  color: var(--gw-line-2);
 }
 
 /* Dense list of operations. */
@@ -837,6 +892,9 @@ a {
   padding: 10px 12px;
   overflow: auto;
   max-height: 420px;
+  /* A long line scrolls inside the panel at a width that stays readable
+     instead of stretching across the whole content area. */
+  max-width: min(100%, 132ch);
   border: 0;
   background: transparent;
   color: var(--gw-ink-2);
@@ -958,7 +1016,6 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .doc-resource,
   .doc-copy,
   .doc-toggle {
     transition: none;
@@ -1071,8 +1128,11 @@ a {
 }
 
 /* Buttons: the same shape as the direction's .btn, mapped onto Bootstrap 5.3
-   through the --bs-btn-* variables so hover, active and focus stay native. */
-.maint-btn.btn {
+   through the --bs-btn-* variables so hover, active and focus stay native.
+   .home-btn is the same chrome; the home hero offers a primary action and
+   must not reach into the maintainer class names. */
+.maint-btn.btn,
+.home-btn.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1084,12 +1144,14 @@ a {
   transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
-.maint-btn.btn .bi {
+.maint-btn.btn .bi,
+.home-btn.btn .bi {
   font-size: 14px;
   line-height: 1;
 }
 
-.maint-btn--primary.btn {
+.maint-btn--primary.btn,
+.home-btn--primary.btn {
   --bs-btn-color: var(--gw-accent-ink);
   --bs-btn-bg: var(--gw-accent);
   --bs-btn-border-color: var(--gw-accent);
@@ -1104,7 +1166,8 @@ a {
   --bs-btn-disabled-border-color: var(--gw-accent);
 }
 
-.maint-btn--quiet.btn {
+.maint-btn--quiet.btn,
+.home-btn--quiet.btn {
   --bs-btn-color: var(--gw-ink);
   --bs-btn-bg: var(--gw-surface);
   --bs-btn-border-color: var(--gw-line-2);
@@ -1116,7 +1179,8 @@ a {
   --bs-btn-active-border-color: var(--gw-line-2);
 }
 
-.maint-btn--quiet.btn:hover {
+.maint-btn--quiet.btn:hover,
+.home-btn--quiet.btn:hover {
   border-color: var(--gw-line-2);
 }
 
@@ -1536,6 +1600,286 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .maint-btn.btn {
+    transition: none;
+  }
+}
+
+/* Listing search ----------------------------------------------------------
+
+   The five record listings filter their rows client-side: the control is a
+   labelled search field, the count sits in a polite live region, and an empty
+   result is a state of its own instead of a table with no rows.
+   -------------------------------------------------------------------------- */
+
+.maint-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.maint-filter__label {
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.maint-filter__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 420px;
+}
+
+.maint-filter__field > .bi {
+  position: absolute;
+  left: 10px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--gw-ink-3);
+  pointer-events: none;
+}
+
+.maint-filter__input.form-control {
+  min-height: 32px;
+  padding: 0 10px 0 32px;
+  border-color: var(--gw-line-2);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+}
+
+.maint-filter__input.form-control::placeholder {
+  color: var(--gw-ink-3);
+  opacity: 1;
+}
+
+.maint-filter__status {
+  margin: 0;
+  color: var(--gw-ink-2);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+.maint-empty--filter {
+  border-left-color: var(--gw-line-2);
+  border-color: var(--gw-line);
+  background: var(--gw-surface-2);
+}
+
+.maint-empty--filter > .bi {
+  color: var(--gw-ink-3);
+}
+
+/* Home ---------------------------------------------------------------------
+
+   The landing page uses the same vocabulary as the migrated pages: a hero
+   card, section cards and the shared code panel, all driven by the tokens.
+   -------------------------------------------------------------------------- */
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.home-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-hero__title {
+  margin: 0;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.home-hero__lead {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-md);
+}
+
+.home-hero__endpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.home-hero__media {
+  min-width: 0;
+}
+
+.home-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-2);
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-section__title {
+  margin: 0;
+}
+
+.home-section__lead {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--gw-ink-2);
+}
+
+.home-code__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.home-resources {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.home-resource {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+}
+
+.home-resource__title {
+  margin: 0;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-md);
+  font-weight: 650;
+  line-height: var(--gw-leading-tight);
+}
+
+.home-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.home-table-wrap:focus-visible {
+  outline: 2.5px solid var(--gw-focus);
+  outline-offset: 2px;
+}
+
+.home-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--gw-text-sm);
+}
+
+.home-table thead th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--gw-line);
+  background: var(--gw-surface-2);
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-2xs)/1.3 var(--gw-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.home-table tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--gw-line);
+  color: var(--gw-ink-2);
+  vertical-align: top;
+}
+
+.home-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.home-table tbody td:first-child {
+  color: var(--gw-ok);
+  font: 700 var(--gw-text-2xs)/1.6 var(--gw-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.home-table tbody td:nth-child(2) {
+  color: var(--gw-ink);
+  font: var(--gw-text-xs)/1.6 var(--gw-mono);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    padding: 22px 24px;
+  }
+
+  .home-hero__title {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .home-resources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .home-hero {
+    padding: 14px;
+  }
+
+  .home-resource {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-btn.btn {
     transition: none;
   }
 }

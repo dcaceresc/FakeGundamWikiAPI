@@ -2,26 +2,30 @@
     ViewData["Title"] = "Fake Gundam Wiki API";
 }
 
-<div class="row align-items-md-stretch mt-5 mb-3">
-    <div class="col-md-6">
-        <div class="h-100 p-5 bg-body-tertiary border rounded-3">
-            <h2>Fake Gundam Wiki API</h2>
-            <p>Fake API for testing and prototyping.</p>
-            <a class="btn btn-danger btn-lg" asp-controller="Docs" asp-action="Index">
-                <i class="bi bi-journal-text"></i> Docs
-            </a>
+<div class="home-page">
+    <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-hero__body">
+            <h1 class="home-hero__title" id="home-title">Fake Gundam Wiki API</h1>
+            <p class="home-hero__lead">Fake API for testing and prototyping.</p>
+            <p class="home-hero__endpoint">
+                <span class="doc-verb">GET</span>
+                <code class="doc-endpoint">@SiteConfig.SiteUrl</code>
+            </p>
+            <p class="home-hero__actions">
+                <a class="btn home-btn home-btn--primary" asp-controller="Docs" asp-action="Index">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i> Docs
+                </a>
+            </p>
         </div>
-    </div>
-    <div class="col-md-6">
-        <div class="h-100 p-2 rounded-3">
-            <img src="images/wallpaper.jpg" class="img-fluid rounded-3">
+        <div class="home-hero__media">
+            <img class="home-hero__image" src="~/images/wallpaper.jpg" alt="" width="1200" height="675">
         </div>
-    </div>
+    </section>
+
+    <partial name="_ExampleCode" />
+
+    <partial name="_Resources" />
 </div>
-
-<partial name="_ExampleCode" />
-
-<partial name="_Resources" />
 
 
 @section Scripts {
@@ -56,7 +60,7 @@
             xhr.setRequestHeader("Authorization", "Bearer " + token);
 
             xhr.onreadystatechange = function () {
-                if (xhr.readyState == 4 && xhr.status == 200) {
+                if (xhr.readyState == 4 && xhr.status == 200){
                     
                     var json = JSON.parse(xhr.responseText);
                     var code = JSON.stringify(json, null, 4);
