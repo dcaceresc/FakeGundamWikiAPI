@@ -2,39 +2,54 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Characters";
+    ViewData["DocTitle"] = "Characters";
+    ViewData["DocIcon"] = "bi-person-video3";
+    ViewData["DocPurpose"] = "Pilots, commanders and civilians recorded across the series.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/characters";
+    ViewData["DocResource"] = "characters";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-person-video3"></i> Characters
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3>Get all characters</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all characters</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacters",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single character</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacterById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new character</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateCharacter",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a character</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateCharacter",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Active/Inactive a character</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleCharacter",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacters",Model)' />
-
-<hr />
-
-<h3>Get a single character</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetCharacterById",Model)' />
-
-<hr />
-
-<h3>Create a new character</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateCharacter",Model)' />
-
-<hr />
-
-<h3>Update a character</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateCharacter",Model)' />
-
-<hr />
-
-<h3>Active/Inactive a character</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleCharacter",Model)' />
+<partial name="_DocScripts" />

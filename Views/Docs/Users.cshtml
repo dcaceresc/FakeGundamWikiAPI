@@ -1,40 +1,55 @@
 ﻿@using FakeGundamWikiAPI.Areas.Maintainer.Models.Examples
 @model IList<ExampleDto>
 @{
-    Layout = "_LayoutDocs";
     ViewData["Title"] = "Users";
+    ViewData["DocTitle"] = "Users";
+    ViewData["DocIcon"] = "bi-person-badge";
+    ViewData["DocPurpose"] = "Accounts allowed to call the API, with the roles they carry.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/users";
+    ViewData["DocResource"] = "users";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
+    Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-person"></i> Users
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3>Get all users</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all users</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUsers",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single user</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUserById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new user</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUser",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a user</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUser",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Active/Inactive a user</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUser",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUsers",Model)' />
-
-<hr />
-
-<h3>Get a single user</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUserById",Model)' />
-
-<hr />
-
-<h3>Create a new user</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUser",Model)' />
-
-<hr />
-
-<h3>Update a user</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUser",Model)' />
-
-<hr />
-
-<h3>Active/Inactive a user</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUser",Model)' />
+<partial name="_DocScripts" />

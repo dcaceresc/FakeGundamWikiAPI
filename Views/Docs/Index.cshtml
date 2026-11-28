@@ -2,22 +2,65 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Auth";
+    ViewData["DocTitle"] = "Auth";
+    ViewData["DocIcon"] = "bi-person-check";
+    ViewData["DocPurpose"] = "Exchange a user name and password for a bearer token, then refresh that token before it expires.";
+    ViewData["DocVerb"] = "POST";
+    ViewData["DocEndpoint"] = "/api/auth";
+    ViewData["DocResource"] = "the auth operations";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
+
+    var resources = new[]
+    {
+        ("Affiliations", "bi-people", "/api/affiliations", "Affiliations"),
+        ("Characters", "bi-person", "/api/characters", "Characters"),
+        ("Manufacturers", "bi-building-gear", "/api/manufacturers", "Manufacturers"),
+        ("MobileSuits", "bi-robot", "/api/mobile-suits", "Mobile suits"),
+        ("Roles", "bi-person-fill-gear", "/api/roles", "Roles"),
+        ("Series", "bi-tv", "/api/series", "Series"),
+        ("Universes", "bi-globe2", "/api/universes", "Universes"),
+        ("Users", "bi-person-badge", "/api/users", "Users")
+    };
 }
 
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<h1>
-    <i class="bi bi-person-check"></i> Auth
-</h1>
+    <h2 class="doc-section">Resources</h2>
 
-<hr />
+    <ul class="doc-resources">
+        @foreach (var resource in resources)
+        {
+            <li>
+                <a class="doc-resource" asp-controller="Docs" asp-action="@resource.Item1">
+                    <i class="bi @resource.Item2" aria-hidden="true"></i>
+                    <span class="doc-resource__text">
+                        <span class="doc-resource__name">@resource.Item4</span>
+                        <span class="doc-resource__path">@resource.Item3</span>
+                    </span>
+                    <i class="bi bi-chevron-right doc-resource__chevron" aria-hidden="true"></i>
+                </a>
+            </li>
+        }
+    </ul>
 
-<h3>Login</h3>
+    <h2 class="doc-section">Auth operations</h2>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("Login",Model)' />
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Login</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("Login",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Refresh Token</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("RefreshToken",Model)' />
+        </li>
+    </ol>
+</div>
 
-<br />
-
-<h3>Refresh Token</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("RefreshToken",Model)' />
+<partial name="_DocScripts" />

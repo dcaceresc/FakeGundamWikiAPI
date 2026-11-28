@@ -2,39 +2,54 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Mobile Suits";
+    ViewData["DocTitle"] = "Mobile Suits";
+    ViewData["DocIcon"] = "bi-robot";
+    ViewData["DocPurpose"] = "Machines by model code, unit type, manufacturer and series.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/mobile-suits";
+    ViewData["DocResource"] = "mobile suits";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-tv"></i> Mobile Suits
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3>Get all mobile suits</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all mobile suits</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetMobileSuits",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single mobile suit</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetMobileSuitById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new mobile suit</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateMobileSuit",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a mobile suit</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateMobileSuit",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Delete a mobile suit</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleMobileSuit",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetMobileSuits",Model)' />
-
-<hr />
-
-<h3>Get a single mobile suit</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetMobileSuitById",Model)' />
-
-<hr />
-
-<h3>Create a new mobile suit</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateMobileSuit",Model)' />
-
-<hr />
-
-<h3>Update a mobile suit</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateMobileSuit",Model)' />
-
-<hr />
-
-<h3>Delete a mobile suit</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleMobileSuit",Model)' />
+<partial name="_DocScripts" />

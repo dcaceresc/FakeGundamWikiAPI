@@ -2,39 +2,54 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Manufacturers";
+    ViewData["DocTitle"] = "Manufacturers";
+    ViewData["DocIcon"] = "bi-building-gear";
+    ViewData["DocPurpose"] = "Companies that build mobile suits, with the universe they operate in.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/manufacturers";
+    ViewData["DocResource"] = "manufacturers";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-tv"></i> Manufacturers
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3>Get all manufacturers</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all manufacturers</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturers",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single manufacturer</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturerById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new manufacturer</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateManufacturer",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a manufacturer</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateManufacturer",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Active/Inactive a manufacturer</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleManufacturer",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturers",Model)' />
-
-<hr />
-
-<h3>Get a single manufacturer</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetManufacturerById",Model)' />
-
-<hr />
-
-<h3>Create a new manufacturer</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateManufacturer",Model)' />
-
-<hr />
-
-<h3>Update a manufacturer</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateManufacturer",Model)' />
-
-<hr />
-
-<h3>Active/Inactive a manufacturer</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleManufacturer",Model)' />
+<partial name="_DocScripts" />

@@ -6,9 +6,12 @@ public class ExampleCodeViewModel
 {
     private ExampleCodeViewModel(string id, IList<ExampleDto> examples)
     {
+        // A fresh database seeds no examples, so a missing entry must not break the page.
+        var example = examples.FirstOrDefault(x => x.ExampleName == id);
+
         Id = id;
-        Code = examples.Where(x => x.ExampleName == id).First().ExampleCode;
-        JsonResponse = examples.Where(x => x.ExampleName == id).First().ExampleResult;
+        Code = example?.ExampleCode ?? string.Empty;
+        JsonResponse = example?.ExampleResult;
     }
 
 

@@ -2,39 +2,54 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Series";
+    ViewData["DocTitle"] = "Series";
+    ViewData["DocIcon"] = "bi-tv";
+    ViewData["DocPurpose"] = "Broadcast works that group characters and mobile suits under a universe.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/series";
+    ViewData["DocResource"] = "series";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-tv"></i> Series
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3 >Get all series</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all series</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSeries",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single serie</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSerieById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new serie</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateSerie",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a serie</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateSerie",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Delete a serie</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleSerie",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSeries",Model)' />
-
-<hr />
-
-<h3>Get a single serie</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetSerieById",Model)' />
-
-<hr />
-
-<h3>Create a new serie</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateSerie",Model)' />
-
-<hr />
-
-<h3>Update a serie</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateSerie",Model)' />
-
-<hr />
-
-<h3>Delete a serie</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleSerie",Model)' />
+<partial name="_DocScripts" />

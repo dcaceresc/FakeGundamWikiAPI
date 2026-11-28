@@ -1,0 +1,50 @@
+﻿@{
+    // The documentation pages describe themselves through ViewData so that the
+    // header stays identical on the index and on the eight resource pages.
+    var docTitle = ViewData["DocTitle"] as string ?? ViewData["Title"] as string ?? "Documentation";
+    var docIcon = ViewData["DocIcon"] as string ?? "bi-journal-text";
+    var docPurpose = ViewData["DocPurpose"] as string ?? string.Empty;
+    var docVerb = ViewData["DocVerb"] as string ?? "GET";
+    var docEndpoint = ViewData["DocEndpoint"] as string ?? "/api";
+    var docCrumb = ViewData["DocCrumb"] as string;
+    var docEmpty = ViewData["DocEmpty"] as bool? ?? false;
+    var docResource = ViewData["DocResource"] as string ?? docTitle.ToLowerInvariant();
+}
+
+<header class="doc-hero">
+    <nav class="doc-crumbs" aria-label="Breadcrumb">
+        @if (docCrumb != null)
+        {
+            <a asp-controller="Docs" asp-action="Index">@docCrumb</a>
+            <span class="doc-crumbs__sep" aria-hidden="true">/</span>
+        }
+        <span aria-current="page">@docTitle</span>
+    </nav>
+
+    <h1 class="doc-hero__title">
+        <i class="bi @docIcon" aria-hidden="true"></i>
+        @docTitle
+    </h1>
+
+    <p class="doc-hero__purpose">@docPurpose</p>
+
+    <p class="doc-hero__endpoint">
+        <span class="doc-verb">@docVerb</span>
+        <code class="doc-endpoint">@docEndpoint</code>
+    </p>
+</header>
+
+@if (docEmpty)
+{
+    <div class="doc-empty doc-empty--page" role="status">
+        <i class="bi bi-journal-x" aria-hidden="true"></i>
+        <div class="doc-empty__body">
+            <p class="doc-empty__title">No examples yet</p>
+            <p class="doc-empty__text">
+                This instance stores no examples for @docResource. Examples live in the database, so a
+                freshly migrated database starts without them; every request sample below fills in as
+                soon as an administrator records it in the Maintainer examples module.
+            </p>
+        </div>
+    </div>
+}
