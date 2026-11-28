@@ -1,32 +1,37 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>@ViewData["Title"] - FakeGundamWikiAPI</title>
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FakeGundamWikiAPI.styles.css" asp-append-version="true" />
 </head>
 <body>
-    
-    <partial name="_Header.cshtml" />
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="app-shell">
+        <partial name="_Header.cshtml" />
+
+        <div class="app-body">
+            <main id="main-content" role="main" class="app-main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; @DateTime.Now.Year - FakeGundamWikiAPI</span>
+                <span class="sep">|</span>
+                <span>Bootstrap 5.3.9 &middot; Bootstrap Icons 1.13.2</span>
+            </footer>
+        </div>
     </div>
 
     <partial name="_modal.cshtml" />
-   
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; @DateTime.Now.Year - FakeGundamWikiAPI 
-        </div>
-    </footer>
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

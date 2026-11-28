@@ -1,22 +1,1541 @@
-html {
-  font-size: 14px;
+/* --------------------------------------------------------------------------
+   Fake Gundam Wiki API — application shell
+   Direction 03 "Inspector split" (design/gundam-wiki-ui/03-inspector-split.html)
+
+   The palette and the type scale are exposed as `--gw-*` custom properties.
+   Light is the default; dark applies under `[data-bs-theme="dark"]` or, with no
+   explicit choice, while the operating system prefers a dark scheme. The
+   Bootstrap 5.3 variables are mapped to those tokens so the existing cards,
+   tables and forms follow both modes without overriding every component.
+   -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --gw-bg: #eef0f2;
+  --gw-surface: #ffffff;
+  --gw-surface-2: #f7f8f9;
+  --gw-hover: #f1f4f6;
+  --gw-line: #dde2e6;
+  --gw-line-2: #c3ccd3;
+  --gw-ink: #13181d;
+  --gw-ink-2: #49525a;
+  --gw-ink-3: #667079;
+  --gw-accent: #0f6b5c;
+  --gw-accent-ink: #ffffff;
+  --gw-accent-soft: #e4f1ed;
+  --gw-focus: #12518f;
+  --gw-warn: #7a4a06;
+  --gw-warn-bg: #fdf4e3;
+  --gw-warn-line: #e4cda0;
+  --gw-ok: #17603c;
+  --gw-ok-bg: #e8f4ec;
+  --gw-ok-line: #b9dcc6;
+  --gw-danger: #8c2029;
+  --gw-danger-bg: #fbeaeb;
+  --gw-danger-line: #e9b7bc;
+  --gw-code-bg: #f5f7f8;
+
+  --gw-radius: 8px;
+  --gw-radius-sm: 6px;
+
+  --gw-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --gw-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --gw-text-2xs: 10.5px;
+  --gw-text-xs: 11.5px;
+  --gw-text-sm: 12.8px;
+  --gw-text-base: 14px;
+  --gw-text-md: 15px;
+  --gw-text-lg: 18px;
+  --gw-text-xl: 21px;
+  --gw-text-2xl: 26px;
+  --gw-leading-tight: 1.2;
+  --gw-leading: 1.5;
+
+  --gw-rail-width: 84px;
+  --gw-topbar-height: 58px;
+
+  --bs-primary-rgb: 15, 107, 92;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme="light"]) {
+    color-scheme: dark;
+
+    --gw-bg: #0f1317;
+    --gw-surface: #151b21;
+    --gw-surface-2: #1a2128;
+    --gw-hover: #1e2730;
+    --gw-line: #28323b;
+    --gw-line-2: #3a4753;
+    --gw-ink: #e7eef4;
+    --gw-ink-2: #b5c2cd;
+    --gw-ink-3: #93a1ad;
+    --gw-accent: #5ac9b0;
+    --gw-accent-ink: #08211c;
+    --gw-accent-soft: #122c27;
+    --gw-focus: #79b6f2;
+    --gw-warn: #f0c98a;
+    --gw-warn-bg: #2a2114;
+    --gw-warn-line: #6b5320;
+    --gw-ok: #8fe0ad;
+    --gw-ok-bg: #10251a;
+    --gw-ok-line: #2f6a48;
+    --gw-danger: #f4a9b0;
+    --gw-danger-bg: #2c1519;
+    --gw-danger-line: #6e2a33;
+    --gw-code-bg: #0e1319;
+
+    --bs-primary-rgb: 90, 201, 176;
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  --gw-bg: #0f1317;
+  --gw-surface: #151b21;
+  --gw-surface-2: #1a2128;
+  --gw-hover: #1e2730;
+  --gw-line: #28323b;
+  --gw-line-2: #3a4753;
+  --gw-ink: #e7eef4;
+  --gw-ink-2: #b5c2cd;
+  --gw-ink-3: #93a1ad;
+  --gw-accent: #5ac9b0;
+  --gw-accent-ink: #08211c;
+  --gw-accent-soft: #122c27;
+  --gw-focus: #79b6f2;
+  --gw-warn: #f0c98a;
+  --gw-warn-bg: #2a2114;
+  --gw-warn-line: #6b5320;
+  --gw-ok: #8fe0ad;
+  --gw-ok-bg: #10251a;
+  --gw-ok-line: #2f6a48;
+  --gw-danger: #f4a9b0;
+  --gw-danger-bg: #2c1519;
+  --gw-danger-line: #6e2a33;
+  --gw-code-bg: #0e1319;
+
+  --bs-primary-rgb: 90, 201, 176;
+}
+
+/* Bridge the tokens into Bootstrap 5.3 so components inherit both modes. */
+:root,
+:root[data-bs-theme="light"],
+:root[data-bs-theme="dark"] {
+  --bs-body-bg: var(--gw-bg);
+  --bs-body-color: var(--gw-ink);
+  --bs-body-font-family: var(--gw-sans);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: var(--gw-leading);
+  --bs-emphasis-color: var(--gw-ink);
+  --bs-heading-color: var(--gw-ink);
+  --bs-secondary-color: var(--gw-ink-2);
+  --bs-tertiary-color: var(--gw-ink-3);
+  --bs-secondary-bg: var(--gw-surface-2);
+  --bs-tertiary-bg: var(--gw-surface-2);
+  --bs-border-color: var(--gw-line);
+  --bs-border-color-translucent: var(--gw-line);
+  --bs-link-color: var(--gw-accent);
+  --bs-link-hover-color: var(--gw-accent);
+  --bs-primary: var(--gw-accent);
+  --bs-card-bg: var(--gw-surface);
+  --bs-card-border-color: var(--gw-line);
+  --bs-table-color: var(--gw-ink);
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: var(--gw-surface-2);
+  --bs-table-border-color: var(--gw-line);
 }
 
 html {
+  font-size: var(--gw-text-base);
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html {
+    font-size: var(--gw-text-base);
+  }
+}
+
 body {
-  margin-bottom: 60px;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--gw-bg);
+  color: var(--gw-ink);
+  font-family: var(--gw-sans);
+  font-size: 1rem;
+  line-height: var(--gw-leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--gw-accent);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--gw-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--gw-focus);
+  box-shadow: 0 0 0 0.2rem var(--gw-accent-soft);
+}
+
+.bi {
+  vertical-align: -0.125em;
+}
+
+/* Skip link: visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 1080;
+  padding: 8px 14px;
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-accent);
+  color: var(--gw-accent-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+  color: var(--gw-accent-ink);
+}
+
+/* Shell ------------------------------------------------------------------- */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--gw-rail-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.app-topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--gw-topbar-height);
+  padding: 0 14px;
+  background: var(--gw-surface);
+  border-bottom: 1px solid var(--gw-line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--gw-ink);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--gw-ink);
+}
+
+.brand__mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.brand__name {
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brand__tagline {
+  padding-left: 10px;
+  border-left: 1px solid var(--gw-line);
+  color: var(--gw-ink-3);
+  font-size: var(--gw-text-xs);
+  white-space: nowrap;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  font: 600 13px/1 var(--gw-sans);
+  cursor: pointer;
+}
+
+.theme-toggle i {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.theme-toggle:hover {
+  background: var(--gw-hover);
+}
+
+.theme-toggle[aria-pressed="true"] {
+  background: var(--gw-accent-soft);
+  border-color: var(--gw-accent);
+  color: var(--gw-accent);
+}
+
+.userchip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 50%;
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+  font: 600 10.5px/1 var(--gw-mono);
+}
+
+/* Icon rail --------------------------------------------------------------- */
+
+.app-rail {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 6px;
+  overflow-y: auto;
+  background: var(--gw-surface);
+  border-right: 1px solid var(--gw-line);
+}
+
+.rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gw-line);
+}
+
+.rail-group:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.rail-group--end {
+  margin-top: auto;
+}
+
+.rail-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 2px;
+  border-radius: var(--gw-radius-sm);
+  color: var(--gw-ink-3);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.rail-link i {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.rail-link:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.rail-link[aria-current="page"] {
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+  font-weight: 650;
+}
+
+/* Content ----------------------------------------------------------------- */
+
+.app-body {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 18px 20px 24px;
+}
+
+.app-main h1 {
+  font-size: var(--gw-text-2xl);
+  font-weight: 660;
+  line-height: var(--gw-leading-tight);
+  letter-spacing: -0.015em;
+}
+
+.app-main h2 {
+  font-size: var(--gw-text-xl);
+  font-weight: 660;
+  line-height: var(--gw-leading-tight);
+}
+
+.app-main h3 {
+  font-size: var(--gw-text-lg);
+  font-weight: 650;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 20px;
+  border-top: 1px solid var(--gw-line);
+  background: var(--gw-surface);
+  color: var(--gw-ink-3);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+}
+
+.app-footer .sep {
+  color: var(--gw-line-2);
+}
+
+/* Existing maintainer cards use Bootstrap's bg-primary header; keep its text
+   readable against the direction's accent in both modes. */
+.card-header.bg-primary {
+  color: var(--gw-accent-ink);
+}
+
+/* Shared modal chrome follows the shell instead of the old hard-coded blue. */
+#modal .modal-header {
+  background: var(--gw-surface-2);
+  color: var(--gw-ink);
+  border-bottom-color: var(--gw-line);
+}
+
+#modal .modal-title {
+  font-size: var(--gw-text-md);
+  font-weight: 660;
+}
+
+/* Administrator drawer ---------------------------------------------------- */
+
+.admin-drawer {
+  --bs-offcanvas-width: min(380px, 92vw);
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+}
+
+.admin-drawer .offcanvas-header {
+  border-bottom: 1px solid var(--gw-line);
+}
+
+.admin-drawer .offcanvas-title {
+  font-size: var(--gw-text-md);
+  font-weight: 660;
+}
+
+.admin-drawer h2 {
+  color: var(--gw-ink-3);
+  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.admin-drawer .list-group {
+  --bs-list-group-bg: var(--gw-surface-2);
+  --bs-list-group-border-color: var(--gw-line);
+  --bs-list-group-color: var(--gw-ink);
+  --bs-list-group-action-hover-bg: var(--gw-hover);
+  --bs-list-group-action-hover-color: var(--gw-ink);
+}
+
+.admin-drawer .list-group-item {
+  padding: 0;
+}
+
+.admin-drawer .list-group-item .nav-link {
+  padding: 10px 12px;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+}
+
+.admin-drawer .list-group-item .nav-link:hover {
+  color: var(--gw-accent);
+}
+
+/* Responsive shell -------------------------------------------------------- */
+
+@media (max-width: 1120px) {
+  :root {
+    --gw-rail-width: 72px;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --gw-rail-width: 64px;
+  }
+
+  .brand__tagline,
+  .theme-toggle__text {
+    display: none;
+  }
+
+  .app-main {
+    padding: 14px;
+  }
+
+  .app-footer {
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .app-topbar {
+    grid-column: 1;
+    padding: 0 10px;
+  }
+
+  .app-rail {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    gap: 4px;
+    padding: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--gw-line);
+  }
+
+  .rail-group {
+    flex-direction: row;
+    flex: none;
+    gap: 4px;
+    padding: 0 6px 0 0;
+    margin: 0 6px 0 0;
+    border-right: 1px solid var(--gw-line);
+    border-bottom: 0;
+  }
+
+  .rail-group--end {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .rail-link {
+    min-width: 54px;
+    padding: 6px 4px;
+  }
+
+  .app-body {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+/* Documentation pages ------------------------------------------------------
+
+   The reference pages reuse the direction's vocabulary: a page hero that names
+   the resource and the endpoint it documents, a dense list of operations, and
+   a code panel with a copy affordance. Everything is driven by the `--gw-*`
+   tokens above, so both colour modes come for free.
+   -------------------------------------------------------------------------- */
+
+.doc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1080px;
+}
+
+.doc-hero {
+  padding: 16px 18px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.doc-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  color: var(--gw-ink-3);
+}
+
+.doc-crumbs a {
+  color: var(--gw-ink-2);
+  text-decoration: none;
+}
+
+.doc-crumbs a:hover {
+  color: var(--gw-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.doc-crumbs__sep {
+  color: var(--gw-line-2);
+}
+
+.doc-crumbs [aria-current="page"] {
+  color: var(--gw-ink-2);
+}
+
+.doc-hero__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-hero__title .bi {
+  font-size: 21px;
+  line-height: 1;
+  color: var(--gw-accent);
+}
+
+.doc-hero__purpose {
+  margin: 5px 0 0;
+  max-width: 72ch;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-md);
+}
+
+.doc-hero__endpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+}
+
+.doc-verb {
+  padding: 4px 6px;
+  border: 1px solid var(--gw-ok-line);
+  border-radius: 4px;
+  background: var(--gw-ok-bg);
+  color: var(--gw-ok);
+  font: 700 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.06em;
+}
+
+.doc-endpoint {
+  padding: 3px 8px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 4px;
+  background: var(--gw-surface-2);
+  color: var(--gw-ink);
+  font: var(--gw-text-sm)/1.4 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+.doc-page h2.doc-section {
+  margin: 4px 0 0;
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Dense list of resources on the documentation index. */
+.doc-resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-resource {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  text-decoration: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.doc-resource:hover {
+  background: var(--gw-hover);
+  border-color: var(--gw-line-2);
+  color: var(--gw-ink);
+}
+
+.doc-resource > .bi {
+  flex: none;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--gw-accent);
+}
+
+.doc-resource__text {
+  min-width: 0;
+}
+
+.doc-resource__name {
+  display: block;
+  font-size: var(--gw-text-sm);
+  font-weight: 600;
+}
+
+.doc-resource__path {
+  display: block;
+  color: var(--gw-ink-3);
+  font: var(--gw-text-2xs)/1.5 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+.doc-resource__chevron {
+  margin-left: auto;
+  color: var(--gw-line-2);
+}
+
+/* Dense list of operations. */
+.doc-ops {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-op {
+  padding: 12px 14px 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.doc-op__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.doc-op h2.doc-op__title {
+  margin: 0;
+  font-size: var(--gw-text-md);
+  font-weight: 650;
+  line-height: var(--gw-leading-tight);
+  letter-spacing: -0.01em;
+}
+
+/* Code panel */
+.doc-code {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-code-bg);
+  overflow: hidden;
+}
+
+.doc-code__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 1px solid var(--gw-line);
+  background: var(--gw-surface-2);
+}
+
+.doc-code__label {
+  color: var(--gw-ink-3);
+  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.doc-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  margin-left: auto;
+  padding: 0 9px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 4px;
+  background: var(--gw-surface);
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-xs)/1 var(--gw-sans);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.doc-copy:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.doc-copy[data-copied="true"] {
+  border-color: var(--gw-ok-line);
+  background: var(--gw-ok-bg);
+  color: var(--gw-ok);
+}
+
+.doc-copy[data-copied="false"] {
+  border-color: var(--gw-warn-line);
+  background: var(--gw-warn-bg);
+  color: var(--gw-warn);
+}
+
+.doc-code__pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  max-height: 420px;
+  border: 0;
+  background: transparent;
+  color: var(--gw-ink-2);
+  font: var(--gw-text-sm)/1.6 var(--gw-mono);
+  tab-size: 4;
+}
+
+.doc-code__pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gw-ink-2);
+  font: inherit;
+  white-space: pre;
+}
+
+/* Empty state: a fresh database seeds no examples, so the page says so. */
+.doc-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gw-warn-line);
+  border-left: 3px solid var(--gw-warn);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-warn-bg);
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+}
+
+.doc-empty > .bi {
+  flex: none;
+  margin-top: 1px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--gw-warn);
+}
+
+.doc-empty__body {
+  min-width: 0;
+}
+
+.doc-empty__title {
+  margin: 0 0 3px;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+  font-weight: 660;
+}
+
+.doc-empty__text {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--gw-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.doc-empty__text code,
+.doc-empty code {
+  padding: 1px 4px;
+  border: 1px solid var(--gw-line);
+  border-radius: 3px;
+  background: var(--gw-surface);
+  color: var(--gw-ink);
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+}
+
+/* Response toggle: the shared toggleOutput() swaps btn-primary for btn-danger. */
+.doc-toggle.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: var(--gw-radius-sm);
+  font: 600 var(--gw-text-sm)/1 var(--gw-sans);
+}
+
+.doc-toggle.btn-primary {
+  --bs-btn-bg: var(--gw-accent);
+  --bs-btn-border-color: var(--gw-accent);
+  --bs-btn-color: var(--gw-accent-ink);
+  --bs-btn-hover-bg: var(--gw-accent);
+  --bs-btn-hover-border-color: var(--gw-accent);
+  --bs-btn-hover-color: var(--gw-accent-ink);
+  --bs-btn-active-bg: var(--gw-accent);
+  --bs-btn-active-border-color: var(--gw-accent);
+  --bs-btn-active-color: var(--gw-accent-ink);
+}
+
+.doc-toggle.btn-danger {
+  --bs-btn-bg: var(--gw-danger);
+  --bs-btn-border-color: var(--gw-danger);
+  --bs-btn-color: var(--gw-danger-bg);
+  --bs-btn-hover-bg: var(--gw-danger);
+  --bs-btn-hover-border-color: var(--gw-danger);
+  --bs-btn-hover-color: var(--gw-danger-bg);
+  --bs-btn-active-bg: var(--gw-danger);
+  --bs-btn-active-border-color: var(--gw-danger);
+  --bs-btn-active-color: var(--gw-danger-bg);
+}
+
+.doc-code--output {
+  margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .doc-hero {
+    padding: 13px 14px;
+  }
+
+  .doc-op {
+    padding: 11px 11px 13px;
+  }
+
+  .doc-code__pre {
+    font-size: var(--gw-text-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-resource,
+  .doc-copy,
+  .doc-toggle {
+    transition: none;
+  }
+}
+
+/* Maintainer and security pages -------------------------------------------
+
+   The record modules (configurations, examples, example types, users, roles)
+   keep the direction's vocabulary: a page header that names the module and its
+   purpose, a dense record table inside a scroll container, an explicit empty
+   state, and a consequence note next to every toggle. The create and edit
+   forms are the same fragments the modal fetches, so they carry the same
+   `maint-*` field chrome. Everything reads from the `--gw-*` tokens, so both
+   colour modes come for free.
+   -------------------------------------------------------------------------- */
+
+.maint-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1180px;
+}
+
+.maint-header {
+  padding: 14px 16px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.maint-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  color: var(--gw-ink-3);
+}
+
+.maint-crumbs a {
+  color: var(--gw-ink-2);
+  text-decoration: none;
+}
+
+.maint-crumbs a:hover {
+  color: var(--gw-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.maint-crumbs__sep {
+  color: var(--gw-line-2);
+}
+
+.maint-header__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.maint-header__text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.maint-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.maint-title .bi {
+  flex: none;
+  color: var(--gw-accent);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.maint-purpose {
+  margin: 5px 0 0;
+  max-width: 70ch;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+}
+
+.maint-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.maint-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+  color: var(--gw-ink-3);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+}
+
+.maint-meta .sep {
+  color: var(--gw-line-2);
+}
+
+/* Buttons: the same shape as the direction's .btn, mapped onto Bootstrap 5.3
+   through the --bs-btn-* variables so hover, active and focus stay native. */
+.maint-btn.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--gw-radius-sm);
+  font: 600 var(--gw-text-sm)/1 var(--gw-sans);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.maint-btn.btn .bi {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.maint-btn--primary.btn {
+  --bs-btn-color: var(--gw-accent-ink);
+  --bs-btn-bg: var(--gw-accent);
+  --bs-btn-border-color: var(--gw-accent);
+  --bs-btn-hover-color: var(--gw-accent-ink);
+  --bs-btn-hover-bg: var(--gw-accent);
+  --bs-btn-hover-border-color: var(--gw-accent);
+  --bs-btn-active-color: var(--gw-accent-ink);
+  --bs-btn-active-bg: var(--gw-accent);
+  --bs-btn-active-border-color: var(--gw-accent);
+  --bs-btn-disabled-color: var(--gw-accent-ink);
+  --bs-btn-disabled-bg: var(--gw-accent);
+  --bs-btn-disabled-border-color: var(--gw-accent);
+}
+
+.maint-btn--quiet.btn {
+  --bs-btn-color: var(--gw-ink);
+  --bs-btn-bg: var(--gw-surface);
+  --bs-btn-border-color: var(--gw-line-2);
+  --bs-btn-hover-color: var(--gw-ink);
+  --bs-btn-hover-bg: var(--gw-hover);
+  --bs-btn-hover-border-color: var(--gw-line-2);
+  --bs-btn-active-color: var(--gw-ink);
+  --bs-btn-active-bg: var(--gw-hover);
+  --bs-btn-active-border-color: var(--gw-line-2);
+}
+
+.maint-btn--quiet.btn:hover {
+  border-color: var(--gw-line-2);
+}
+
+.maint-btn--sm.btn {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: var(--gw-text-xs);
+}
+
+/* Record table: dense rows inside a scroll container so the page itself never
+   scrolls sideways. The container is focusable for keyboard users. */
+.maint-table-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.maint-table-wrap:focus-visible {
+  outline: 2.5px solid var(--gw-focus);
+  outline-offset: -2px;
+}
+
+.maint-table {
+  width: 100%;
+  min-width: 560px;
+  margin: 0;
+  border-collapse: collapse;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+}
+
+.maint-table--wide {
+  min-width: 780px;
+}
+
+.maint-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gw-line);
+  background: var(--gw-surface-2);
+  color: var(--gw-ink-3);
+  font: 600 var(--gw-text-2xs)/1.3 var(--gw-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.maint-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gw-line);
+  vertical-align: middle;
+}
+
+.maint-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.maint-table tbody tr:hover {
+  background: var(--gw-hover);
+}
+
+.maint-table__num {
+  width: 1%;
+  color: var(--gw-ink-3);
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.maint-table__state {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.maint-table__actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.maint-table__code {
+  max-width: 34ch;
+  overflow: hidden;
+  color: var(--gw-ink-2);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.maint-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+/* The consequence of a toggle sits directly under the control that performs it. */
+.maint-action-note {
+  max-width: 30ch;
+  margin: 4px 0 0;
+  color: var(--gw-ink-3);
+  font-size: var(--gw-text-2xs);
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.maint-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font: 600 var(--gw-text-2xs)/1.3 var(--gw-mono);
+}
+
+.maint-state .bi {
+  font-size: 7px;
+  line-height: 1;
+}
+
+.maint-state--active {
+  border-color: var(--gw-ok-line);
+  background: var(--gw-ok-bg);
+  color: var(--gw-ok);
+}
+
+.maint-state--paused {
+  border-color: var(--gw-warn-line);
+  background: var(--gw-warn-bg);
+  color: var(--gw-warn);
+}
+
+.maint-tag {
+  display: inline-block;
+  margin: 1px 3px 1px 0;
+  padding: 2px 7px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 999px;
+  background: var(--gw-surface-2);
+  color: var(--gw-ink-2);
+  font: var(--gw-text-2xs)/1.5 var(--gw-mono);
+}
+
+/* Empty state: an empty table is a state, not a table with no rows. */
+.maint-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px dashed var(--gw-line-2);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.maint-empty > .bi {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gw-ink-3);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.maint-empty__body {
+  min-width: 0;
+}
+
+.maint-empty__title {
+  margin: 0 0 3px;
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+  font-weight: 660;
+}
+
+.maint-empty__text {
+  margin: 0;
+  max-width: 76ch;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+}
+
+/* Inline identifiers (endpoints, flags) read as chips, like the reference pages. */
+.maint-page code {
+  padding: 1px 4px;
+  border: 1px solid var(--gw-line);
+  border-radius: 3px;
+  background: var(--gw-surface-2);
+  color: var(--gw-ink);
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Pager for the examples module keeps Bootstrap's markup and takes the tokens. */
+.maint-pager {
+  --bs-pagination-color: var(--gw-ink-2);
+  --bs-pagination-bg: var(--gw-surface);
+  --bs-pagination-border-color: var(--gw-line);
+  --bs-pagination-hover-color: var(--gw-ink);
+  --bs-pagination-hover-bg: var(--gw-hover);
+  --bs-pagination-hover-border-color: var(--gw-line-2);
+  --bs-pagination-focus-color: var(--gw-ink);
+  --bs-pagination-focus-bg: var(--gw-hover);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--gw-accent-soft);
+  --bs-pagination-active-color: var(--gw-accent-ink);
+  --bs-pagination-active-bg: var(--gw-accent);
+  --bs-pagination-active-border-color: var(--gw-accent);
+  --bs-pagination-disabled-color: var(--gw-ink-3);
+  --bs-pagination-disabled-bg: var(--gw-surface-2);
+  --bs-pagination-disabled-border-color: var(--gw-line);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.maint-pager__label {
+  color: var(--gw-ink-3);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+}
+
+.maint-pager .pagination {
+  margin: 0;
+}
+
+.maint-pager .page-link {
+  min-width: 32px;
+  text-align: center;
+  font: 600 var(--gw-text-xs)/1.5 var(--gw-sans);
+}
+
+/* Forms: the modal fragments and the standalone login card share this chrome. */
+.maint-form .form-label {
+  margin-bottom: 4px;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+  font-weight: 600;
+}
+
+.maint-form .form-control,
+.maint-form .form-select {
+  border-color: var(--gw-line-2);
+  border-radius: var(--gw-radius-sm);
+  background-color: var(--gw-surface);
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+}
+
+.maint-form .form-control::placeholder {
+  color: var(--gw-ink-3);
+  opacity: 1;
+}
+
+.maint-form .form-control:focus,
+.maint-form .form-select:focus {
+  border-color: var(--gw-focus);
+  background-color: var(--gw-surface);
+  color: var(--gw-ink);
+  box-shadow: 0 0 0 0.2rem var(--gw-accent-soft);
+}
+
+.maint-form textarea.form-control {
+  font-family: var(--gw-mono);
+  font-size: var(--gw-text-xs);
+  line-height: 1.6;
+}
+
+.maint-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gw-line);
+}
+
+.maint-hint {
+  margin: 4px 0 0;
+  color: var(--gw-ink-3);
+  font-size: var(--gw-text-xs);
+}
+
+.maint-field__error,
+.maint-form .text-danger,
+.maint-form .field-validation-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--gw-danger);
+  font-size: var(--gw-text-xs);
+}
+
+.maint-form .validation-summary-errors {
+  padding: 8px 10px;
+  border: 1px solid var(--gw-danger-line);
+  border-left: 3px solid var(--gw-danger);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-danger-bg);
+  color: var(--gw-danger);
+  font-size: var(--gw-text-sm);
+}
+
+.maint-form .validation-summary-errors ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Standalone administrator login ------------------------------------------
+
+   The login page renders without the shared layout, so it repeats the shell
+   chrome with the same tokens and typography instead of looking like another
+   application.
+   -------------------------------------------------------------------------- */
+
+.login-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--gw-bg);
+  color: var(--gw-ink);
+}
+
+.login-topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--gw-topbar-height);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--gw-line);
+  background: var(--gw-surface);
+}
+
+.login-main {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 22px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius);
+  background: var(--gw-surface);
+}
+
+.login-card__mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.login-card__logo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border: 1px solid var(--gw-line-2);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-2);
+  object-fit: cover;
+}
+
+.login-card__title {
+  margin: 0;
+  font-size: var(--gw-text-xl);
+  font-weight: 660;
+  line-height: var(--gw-leading-tight);
+  letter-spacing: -0.015em;
+}
+
+.login-card__purpose {
+  margin: 3px 0 0;
+  color: var(--gw-ink-2);
+  font-size: var(--gw-text-sm);
+}
+
+.login-card__submit.btn {
+  width: 100%;
+  margin-top: 4px;
+  justify-content: center;
+}
+
+.login-card .maint-form {
+  margin: 0;
+}
+
+.login-card__foot {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--gw-line);
+  color: var(--gw-ink-3);
+  font: var(--gw-text-xs)/1.5 var(--gw-mono);
+}
+
+@media (max-width: 860px) {
+  .maint-header {
+    padding: 12px 14px;
+  }
+
+  .maint-header__actions {
+    width: 100%;
+  }
+
+  .maint-table thead th,
+  .maint-table tbody td {
+    padding: 7px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maint-btn.btn {
+    transition: none;
+  }
 }

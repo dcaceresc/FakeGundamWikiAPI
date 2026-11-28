@@ -1,121 +1,157 @@
-﻿<header>
-    <nav class="navbar bg-primary navbar-expand-lg border-bottom border-body" data-bs-theme="dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-controller="Home" asp-action="Index">Fake Gundam Wiki API</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                </ul>
-                <ul class="navbar-nav">
+@{
+    var currentArea = ViewContext.RouteData.Values["area"] as string ?? string.Empty;
+    var currentController = ViewContext.RouteData.Values["controller"] as string ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"] as string ?? string.Empty;
 
-                    @if (User.IsInRole("Administrator"))
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="offcanvas" href="#offcanvasExample" role="button" aria-controls="offcanvasExample">
-                                Administrator
-                            </a>
-                        </li>
-                    }
+    string? Current(string area, string controller, string? action = null)
+    {
+        return string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            && (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase))
+                ? "page"
+                : null;
+    }
 
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Docs" asp-action="Index">
-                            <i class="bi bi-journal-text"></i> Docs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank">
-                            <i class="bi bi-github"></i> GitHub
-                        </a>
-                    </li>
-                    @if (User.IsInRole("Administrator"))
-                    {
-                        <li>
-                            <a class="nav-link" asp-area="Security" asp-controller="Account" asp-action="Logout">
-                                <i class="bi bi-box-arrow-right"></i> Logout
-                            </a>
-                        </li>
-                    }
-                    <li class="nav-item">
-                        <div class="vr d-none d-lg-flex h-100 mx-lg-2 text-white"></div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <button class="btn btn-bd-primary dropdown-toggle d-flex align-items-center"
-                                id="bd-theme"
-                                type="button"
-                                aria-expanded="false"
-                                data-bs-toggle="dropdown"
-                                aria-label="Toggle theme (auto)">
-                            <i class="bi  theme-icon-active bi-circle-half"><use href="#circle-half"></use></i>
-                            <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
-                                    <i class="bi me-2 opacity-50 bi-sun-fill"></i>
-                                    Light
-                                    <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
-                                    <i class="bi me-2 opacity-50 bi-moon-stars-fill"></i>
-                                    Dark
-                                    <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
-                                    <i class="bi me-2 opacity-50 bi-circle-half"></i>
-                                    Auto
-                                    <svg class="bi ms-auto d-none" width="1em" height="1em"><use href="#check2"></use></svg>
-                                </button>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
+    var isAdministrator = User.IsInRole("Administrator");
+    var userName = User.Identity?.Name
+        ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+        ?? string.Empty;
+    var initial = userName.Length > 0 ? userName[..1].ToUpperInvariant() : "?";
+}
 
-                <div>
-                </div>
-            </div>
-        </div>
-    </nav>
+<header class="app-topbar">
+    <a class="brand" asp-controller="Home" asp-action="Index">
+        <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+            <path d="M13 2.4 22.4 7.8v10.4L13 23.6 3.6 18.2V7.8L13 2.4Z" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <circle cx="13" cy="13" r="3.4" fill="currentColor" opacity=".45" />
+        </svg>
+        <span class="brand__name">Fake Gundam Wiki API</span>
+        <span class="brand__tagline d-none d-lg-inline">Maintainer workspace</span>
+    </a>
+    <div class="topbar__actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Theme: light. Switch to dark.">
+            <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
+            <span class="theme-toggle__text">Theme: <span data-theme-label>Light</span></span>
+        </button>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <span class="userchip">
+                <span class="avatar" aria-hidden="true">@initial</span>
+                <span class="d-none d-md-inline">@userName</span>
+            </span>
+        }
+    </div>
 </header>
 
-@if (User.IsInRole("Administrator"))
+<nav class="app-rail" aria-label="Primary">
+    <div class="rail-group">
+        <a class="rail-link" asp-controller="Home" asp-action="Index" aria-current="@Current("", "Home", "Index")">
+            <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
+            <i class="bi bi-journal-text" aria-hidden="true"></i><span>Docs</span>
+        </a>
+    </div>
+
+    <div class="rail-group">
+        <a class="rail-link" asp-controller="Docs" asp-action="MobileSuits" aria-current="@Current("", "Docs", "MobileSuits")">
+            <i class="bi bi-robot" aria-hidden="true"></i><span>Suits</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Characters" aria-current="@Current("", "Docs", "Characters")">
+            <i class="bi bi-person" aria-hidden="true"></i><span>People</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Series" aria-current="@Current("", "Docs", "Series")">
+            <i class="bi bi-tv" aria-hidden="true"></i><span>Series</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Universes" aria-current="@Current("", "Docs", "Universes")">
+            <i class="bi bi-globe2" aria-hidden="true"></i><span>Universes</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Manufacturers" aria-current="@Current("", "Docs", "Manufacturers")">
+            <i class="bi bi-building-gear" aria-hidden="true"></i><span>Builders</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Affiliations" aria-current="@Current("", "Docs", "Affiliations")">
+            <i class="bi bi-people" aria-hidden="true"></i><span>Affiliations</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Roles" aria-current="@Current("", "Docs", "Roles")">
+            <i class="bi bi-person-fill-gear" aria-hidden="true"></i><span>Roles</span>
+        </a>
+        <a class="rail-link" asp-controller="Docs" asp-action="Users" aria-current="@Current("", "Docs", "Users")">
+            <i class="bi bi-person-badge" aria-hidden="true"></i><span>Users</span>
+        </a>
+    </div>
+
+    @if (isAdministrator)
+    {
+        <div class="rail-group">
+            <a class="rail-link" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index" aria-current="@Current("Maintainer", "Configurations")">
+                <i class="bi bi-sliders" aria-hidden="true"></i><span>Settings</span>
+            </a>
+            <a class="rail-link" asp-area="Maintainer" asp-controller="Examples" asp-action="Index" aria-current="@Current("Maintainer", "Examples")">
+                <i class="bi bi-code-square" aria-hidden="true"></i><span>Examples</span>
+            </a>
+            <a class="rail-link" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index" aria-current="@Current("Maintainer", "ExampleTypes")">
+                <i class="bi bi-tags" aria-hidden="true"></i><span>Types</span>
+            </a>
+            <a class="rail-link" asp-area="Security" asp-controller="Users" asp-action="Index" aria-current="@Current("Security", "Users")">
+                <i class="bi bi-people-fill" aria-hidden="true"></i><span>Security</span>
+            </a>
+            <a class="rail-link" asp-area="Security" asp-controller="Roles" asp-action="Index" aria-current="@Current("Security", "Roles")">
+                <i class="bi bi-key" aria-hidden="true"></i><span>Permissions</span>
+            </a>
+        </div>
+    }
+
+    <div class="rail-group rail-group--end">
+        @if (isAdministrator)
+        {
+            <a class="rail-link" href="#offcanvasExample" data-bs-toggle="offcanvas" role="button" aria-controls="offcanvasExample">
+                <i class="bi bi-gear" aria-hidden="true"></i><span>Admin</span>
+            </a>
+        }
+        <a class="rail-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank" rel="noopener">
+            <i class="bi bi-github" aria-hidden="true"></i><span>GitHub</span>
+        </a>
+        @if (isAdministrator)
+        {
+            <a class="rail-link" asp-area="Security" asp-controller="Account" asp-action="Logout">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span>
+            </a>
+        }
+    </div>
+</nav>
+
+<p id="theme-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+@if (isAdministrator)
 {
-    <div class="offcanvas offcanvas-end bg-primary navbar-dark" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
-        <div class="offcanvas-header" data-bs-theme="dark" style="border-bottom: 1px solid white;margin-top: 10px;">
-            <h5 class="offcanvas-title text-white" id="offcanvasRightLabel">ADMINISTRACIÓN</h5>
+    <div class="offcanvas offcanvas-end admin-drawer" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasExampleLabel">Administración</h5>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3">
-                <h5 class="mb-3">Gestion de Usuarios y Permisos</h5>
+                <h2 class="mb-3">Gestion de Usuarios y Permisos</h2>
 
                 <ul class="list-group">
-                    <li class="list-group-item ">
+                    <li class="list-group-item">
                         <a class="nav-link" asp-area="Security" asp-controller="Users" asp-action="Index">
                             <i class="bi bi-person"></i>
                             Usuarios del Sistema
-                            <i class="float-end fa fa-chevron-right"></i>
                         </a>
                     </li>
 
-                    <li class="list-group-item ">
+                    <li class="list-group-item">
                         <a class="nav-link" asp-area="Security" asp-controller="Roles" asp-action="Index">
                             <i class="bi bi-person-gear"></i>
                             Permisos del Sistema
-                            <i class="float-end fa fa-chevron-right"></i>
                         </a>
                     </li>
-
                 </ul>
             </div>
 
             <div class="mb-3">
-                <h5 class="mb-3">Mantenedores</h5>
+                <h2 class="mb-3">Mantenedores</h2>
                 <ul class="list-group">
                     <li class="list-group-item">
                         <a class="nav-link" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index">Configurations</a>
@@ -127,7 +163,6 @@
                         <a class="nav-link" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index">ExampleTypes</a>
                     </li>
                 </ul>
-
             </div>
         </div>
     </div>
