@@ -278,6 +278,19 @@ public sealed class BaselineTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task DocumentationPageRendersWhenTheExampleTableIsEmpty()
+    {
+        // A brand-new database seeds no examples, which is exactly what a Free Render instance
+        // does on every cold start, so the documentation pages must still render.
+        foreach (var route in new[] { "/Docs", "/Docs/Universes", "/Docs/Users" })
+        {
+            var response = await client.GetAsync(route);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
+        }
+    }
+
+    [Fact]
     public async Task OpenApiDocumentRequiresBearerAndKeepsItsApiPaths()
     {
         var response = await client.GetAsync("/openapi/v1.json");

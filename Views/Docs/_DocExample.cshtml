@@ -1,33 +1,55 @@
 ﻿@model ExampleCodeViewModel
 
-<div class="bg-body-tertiary border rounded-3 mb-3">
-    <pre>
-        <code>
-@Model.Code.Replace("[SiteUrl]",SiteConfig.SiteUrl);
-        </code> 
-    </pre>
-</div>
-
 @{
+    var hasCode = !string.IsNullOrWhiteSpace(Model.Code);
     var toggleButton = "toggleButton_" + Model.Id;
     var outputContainer = "outputContainer_" + Model.Id;
+    var codeId = "docCode_" + Model.Id;
+    var outputId = "docOutput_" + Model.Id;
+}
+
+@if (!hasCode)
+{
+    <div class="doc-empty" role="note">
+        <i class="bi bi-journal-x" aria-hidden="true"></i>
+        <div class="doc-empty__body">
+            <p class="doc-empty__title">No example yet</p>
+            <p class="doc-empty__text">
+                This instance stores no request sample for this operation. A freshly migrated database
+                seeds none; an administrator records <code>@Model.Id</code> and the sample appears here.
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="doc-code">
+        <div class="doc-code__bar">
+            <span class="doc-code__label">Request</span>
+            <button type="button" class="doc-copy" data-copy-target="@codeId">
+                <i class="bi bi-clipboard" aria-hidden="true"></i>
+                <span>Copy</span>
+            </button>
+        </div>
+        <pre class="doc-code__pre"><code id="@codeId">@Model.Code.Replace("[SiteUrl]", SiteConfig.SiteUrl)</code></pre>
+    </div>
 }
 
 @if (Model.JsonResponse != null)
 {
-    <button id="@toggleButton" class="btn btn-primary mb-3" onclick="toggleOutput('@Model.Id')">
-        <i class="bi bi-eye"></i>
-        Show ouput
+    <button id="@toggleButton" type="button" class="btn btn-primary doc-toggle" onclick="toggleOutput('@Model.Id')" aria-controls="@outputContainer" aria-expanded="false">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+        Show output
     </button>
 
-    <div id="@outputContainer" class="bg-body-tertiary border rounded-3 mb-3" hidden>
-        <pre>
-            <code>
-@Model.JsonResponse
-            </code>
-        </pre>
+    <div id="@outputContainer" class="doc-code doc-code--output" hidden>
+        <div class="doc-code__bar">
+            <span class="doc-code__label">Response</span>
+            <button type="button" class="doc-copy" data-copy-target="@outputId">
+                <i class="bi bi-clipboard" aria-hidden="true"></i>
+                <span>Copy</span>
+            </button>
+        </div>
+        <pre class="doc-code__pre"><code id="@outputId">@Model.JsonResponse</code></pre>
     </div>
-
 }
-
-

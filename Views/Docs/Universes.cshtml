@@ -2,39 +2,54 @@
 @model IList<ExampleDto>
 @{
     ViewData["Title"] = "Universes";
+    ViewData["DocTitle"] = "Universes";
+    ViewData["DocIcon"] = "bi-globe2";
+    ViewData["DocPurpose"] = "Timelines that hold every series, manufacturer and mobile suit.";
+    ViewData["DocVerb"] = "GET";
+    ViewData["DocEndpoint"] = "/api/universes";
+    ViewData["DocResource"] = "universes";
+    ViewData["DocCrumb"] = "Docs";
+    ViewData["DocEmpty"] = Model.Count == 0;
     Layout = "_LayoutDocs";
 }
 
-<h1>
-    <i class="bi bi-tv"></i> Universes
-</h1>
+<div class="doc-page">
+    <partial name="_DocHeader" />
 
-<hr />
+    <h2 class="doc-section">Operations</h2>
 
-<h3>Get all universes</h3>
+    <ol class="doc-ops">
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get all universes</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverses",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Get a single universe</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverseById",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Create a new universe</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUniverse",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Update a universe</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUniverse",Model)' />
+        </li>
+        <li class="doc-op">
+            <div class="doc-op__head">
+                <h2 class="doc-op__title">Active/Inactive a universe</h2>
+            </div>
+            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUniverse",Model)' />
+        </li>
+    </ol>
+</div>
 
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverses",Model)' />
-
-<hr />
-
-<h3>Get a single universe</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverseById",Model)' />
-
-<hr />
-
-<h3>Create a new universe</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUniverse",Model)' />
-
-<hr />
-
-<h3>Update a universe</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUniverse",Model)' />
-
-<hr />
-
-<h3>Active/Inactive a universe</h3>
-
-<partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUniverse",Model)' />
+<partial name="_DocScripts" />
