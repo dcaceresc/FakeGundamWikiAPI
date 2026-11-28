@@ -5,35 +5,39 @@
 }
 
 
-<form asp-action="Create">
+<form asp-action="Create" class="maint-form">
     <div class="mb-3">
         <label asp-for="UserName" class="form-label">UserName</label>
         <input type="text" class="form-control" asp-for="UserName">
+        <span asp-validation-for="UserName" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="FirstName" class="form-label">FirstName</label>
         <input type="text" class="form-control" asp-for="FirstName">
+        <span asp-validation-for="FirstName" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="LastName" class="form-label">LastName</label>
         <input type="text" class="form-control" asp-for="LastName">
+        <span asp-validation-for="LastName" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label">Password</label>
         <input type="password" class="form-control" asp-for="Password">
+        <span asp-validation-for="Password" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
-        <lable asp-for="RoleIds" class="form-label">Roles</lable>
-        <select asp-for="RoleIds" class="form-control" asp-items="@(new SelectList(ViewBag.Roles, "RoleId", "RoleName"))" ></select>
-        
+        <label asp-for="RoleIds" class="form-label">Roles</label>
+        <select asp-for="RoleIds" class="form-select" asp-items="@(new SelectList(ViewBag.Roles, "RoleId", "RoleName"))" ></select>
+        <span asp-validation-for="RoleIds" class="maint-field__error"></span>
     </div>
 
-    <div class="form-group float-end">
-        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Guardar</button>
+    <div class="maint-form__actions">
+        <button type="button" class="btn maint-btn maint-btn--quiet" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn maint-btn maint-btn--primary">Guardar</button>
     </div>
 </form>

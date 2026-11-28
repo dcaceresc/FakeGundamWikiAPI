@@ -5,13 +5,14 @@
 }
 
 
-<form asp-action="Create">
+<form asp-action="Create" class="maint-form">
     <div class="mb-3">
         <label asp-for="RoleName" class="form-label">RoleName</label>
         <input type="text" class="form-control" asp-for="RoleName">
+        <span asp-validation-for="RoleName" class="maint-field__error"></span>
     </div>
-    <div class="form-group float-end">
-        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Guardar</button>
+    <div class="maint-form__actions">
+        <button type="button" class="btn maint-btn maint-btn--quiet" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn maint-btn maint-btn--primary">Guardar</button>
     </div>
 </form>
