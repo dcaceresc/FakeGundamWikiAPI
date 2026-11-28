@@ -12,6 +12,9 @@ services:
     # local files on redeploy, restart or spin-down. That is intentional here: the SQLite
     # database is a seeded demo, so a cold start recreates and reseeds it.
     plan: free
+    # Redeploy on every push to the branch this Blueprint tracks (master). Render enables this
+    # by default for new services; stating it keeps the behaviour explicit and reviewable.
+    autoDeployTrigger: commit
     # Returns 200 without authentication; see the /health endpoint in Program.cs.
     healthCheckPath: /health
     envVars:
