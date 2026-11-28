@@ -1,8 +1,8 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Users;
 
-public class UsersModule() : CarterModule()
+public class UsersModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/users")
             .RequireAuthorization(new AuthorizeAttribute

@@ -1,8 +1,8 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Series;
 
-public class SeriesModule() : CarterModule()
+public class SeriesModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/series")
             .RequireAuthorization(new AuthorizeAttribute

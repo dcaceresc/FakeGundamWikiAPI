@@ -1,8 +1,8 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Manufacturers;
 
-public class ManufacturersModule() : CarterModule()
+public class ManufacturersModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/manufacturers")
             .RequireAuthorization(new AuthorizeAttribute

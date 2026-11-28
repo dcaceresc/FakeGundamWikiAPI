@@ -1,8 +1,8 @@
 ﻿namespace FakeGundamWikiAPI.Modules.MobileSuits;
 
-public class MobileSuitsModule() : CarterModule()
+public class MobileSuitsModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/mobile-suits")
             .RequireAuthorization(new AuthorizeAttribute

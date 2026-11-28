@@ -1,9 +1,9 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Universes;
 
-public class UniversesModule() : CarterModule()
+public class UniversesModule() : ICarterModule
 {
 
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/universes")
             .RequireAuthorization(new AuthorizeAttribute

@@ -56,3 +56,5 @@ User instruction: "solo actualiza carter" (BuscaTuGunpla also uses Carter, so no
 ### Tasks
 - T5.1 [S11] Migrate the nine modules to `ICarterModule`, keeping each route prefix explicit. Route: delegated writer. Status: in progress. Commit: pending.
 - T5.2 [S12] Verify build without CS0618, suite green and OpenAPI paths unchanged. Route: inline. Status: pending. Commit: pending.
+- L13: Carter stays at 10.0.0 because 11.0.0 targets net11.0 only. The nine modules now implement `ICarterModule`, removing the nine CS0618 warnings; `AuthModule` maps `api/auth` explicitly. Verified: 0 CS0618, Release build 0 errors, suite 10/10 fresh and 10/10 restored, served OpenAPI paths identical (18) and a 15-probe live differential with no differences.
+- L14: The tracked `FakeGundamWikiAPI.db` gained an `__EFMigrationsLock` table because EF Core 10 creates it when the app runs against the repository database; data and migration history are identical. Left out of this commit; awaiting the user's decision to restore it from HEAD or keep it.

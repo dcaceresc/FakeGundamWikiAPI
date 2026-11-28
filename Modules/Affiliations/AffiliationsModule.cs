@@ -1,8 +1,8 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Affiliations;
 
-public class AffiliationsModule() : CarterModule()
+public class AffiliationsModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/affiliations")
             .RequireAuthorization(new AuthorizeAttribute

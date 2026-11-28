@@ -1,11 +1,14 @@
 ﻿namespace FakeGundamWikiAPI.Modules.Auth;
 
-public class AuthModule() : CarterModule("api/auth")
+public class AuthModule() : ICarterModule
 {
-    public override void AddRoutes(IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("login", Login);
-        app.MapPost("refreshToken", RefreshToken);
+        // The prefix used to come from the obsolete CarterModule("api/auth") base constructor.
+        var group = app.MapGroup("api/auth");
+
+        group.MapPost("login", Login);
+        group.MapPost("refreshToken", RefreshToken);
     }
 
     private async Task<IResult> Login(LoginRequest request, ApplicationDbContext context, AuthenticationService authenticationService, CancellationToken cancellationToken)
