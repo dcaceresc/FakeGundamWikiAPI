@@ -30,7 +30,7 @@ User decision: "quita automapper". Replace AutoMapper with explicit mapping code
 - S8: AutoMapper must disappear from the project file, GlobalUsings, Program.cs and every mapping/response type, and the three NU1903 advisories must disappear with it.
 
 ### Tasks
-- T3.1 [S6,S7,S8] Replace profiles and `IMapper`/`ProjectTo` usages with explicit mapping and `Select` projections across Modules, Areas and Controllers. Route: delegated writer. Status: in progress. Commit: pending.
+- T3.1 [S6,S7,S8] Replace profiles and `IMapper`/`ProjectTo` usages with explicit mapping and `Select` projections across Modules, Areas and Controllers. Route: delegated writer. Status: done. Commit: 3c6ee63.
 - T3.2 [S6,S7,S8] Verify: Release build with no AutoMapper references and no NU1903, suite 9/9 fresh and 9/9 restored, plus a response-shape diff against the current output. Route: inline + verifier. Status: pending. Commit: pending.
 
 ## T4 — replace Swagger with Scalar
@@ -54,7 +54,7 @@ User instruction: "solo actualiza carter" (BuscaTuGunpla also uses Carter, so no
 - S12: Routes, prefixes, authorization requirements and handlers keep working: the suite stays green and the served OpenAPI document keeps the same paths.
 
 ### Tasks
-- T5.1 [S11] Migrate the nine modules to `ICarterModule`, keeping each route prefix explicit. Route: delegated writer. Status: in progress. Commit: pending.
+- T5.1 [S11] Migrate the nine modules to `ICarterModule`, keeping each route prefix explicit. Route: delegated writer. Status: done. Commit: 3c6ee63.
 - T5.2 [S12] Verify build without CS0618, suite green and OpenAPI paths unchanged. Route: inline. Status: pending. Commit: pending.
 - L13: Carter stays at 10.0.0 because 11.0.0 targets net11.0 only. The nine modules now implement `ICarterModule`, removing the nine CS0618 warnings; `AuthModule` maps `api/auth` explicitly. Verified: 0 CS0618, Release build 0 errors, suite 10/10 fresh and 10/10 restored, served OpenAPI paths identical (18) and a 15-probe live differential with no differences.
 - L14: The tracked `FakeGundamWikiAPI.db` gained an `__EFMigrationsLock` table because EF Core 10 creates it when the app runs against the repository database; data and migration history are identical. Left out of this commit; awaiting the user's decision to restore it from HEAD or keep it.
@@ -70,8 +70,9 @@ User request: "quiero que recibes lo necesasario que pide onrender para publicar
 - S17: A deployment note documents the required variables, the Free-tier data caveat and the paid disk path for SQLite.
 
 ### Tasks
-- T6.1 [S13-S16] Implement port binding, health endpoint, forwarded headers and the Blueprint. Route: delegated writer. Status: in progress. Commit: pending.
-- T6.2 [S17] Document the deployment steps and caveats. Route: inline. Status: pending. Commit: pending.
+- T6.1 [S13-S16] Implement port binding, health endpoint, forwarded headers and the Blueprint. Route: delegated writer. Status: done. Commit: 3c6ee63.
+- T6.2 [S17] Document the deployment steps and caveats. Route: inline. Status: done. Commit: 3c6ee63.
 - L17: T6.1 done by a delegated writer: Dockerfile entrypoint honors `PORT` (default 10000, binds 0.0.0.0), `Program.cs` applies `UseForwardedHeaders` before HSTS/redirect and maps an anonymous `GET /health`, `render.yaml` declares the Docker service with `healthCheckPath: /health` and the Jwt variables (`Jwt__Key` as `sync: false`), plus a commented paid-disk block. New `RenderDeploymentTests` failed first (404 on /health, redirect without forwarded proto) and pass after the change. Parent spot check: build 0 errors, suite 12/12 fresh and 12/12 on the restored copy.
 - L18: T6.2: `docs/render-deploy.md` documents the platform requirements, the environment variables, the Free-tier data caveat and the paid disk path. `docker-compose.yaml` was realigned to the new container port (3000:10000 with PORT=10000) because the previous 3000:8080 mapping no longer matched.
 - L19: Open security item for the user: `appsettings.json` still versions a `Jwt:Key`. Render overrides it through `Jwt__Key`, but the repository value is public and must be rotated, not merely overridden.
+- L20: The Render candidate was approved (review-9a7240e2e137418e, authority burned) with six advisories. Applied now: the disk filename is consistent between the guide and the Blueprint (`/data/FakeGundamWikiAPI.db`), and the T6 task statuses match the log. Left as decisions: clearing KnownIPNetworks trusts X-Forwarded-* from any client when the container is published directly, and `/health` is a static liveness probe that does not check the database.

@@ -23,7 +23,7 @@ Las variables anidadas de ASP.NET Core usan `__` como separador.
 | `Jwt__Audience` | Sí | Audiencia esperada |
 | `Jwt__ExpirationTime` | Sí | Minutos de vigencia del token de acceso |
 | `ASPNETCORE_ENVIRONMENT` | No | `Production` |
-| `ConnectionStrings__FakeGundamWikiAPI` | Solo con disco | `Data Source=/data/app.db` |
+| `ConnectionStrings__FakeGundamWikiAPI` | Solo con disco | `Data Source=/data/FakeGundamWikiAPI.db` |
 
 `PORT` la inyecta Render; no se declara en el Blueprint.
 
@@ -34,7 +34,7 @@ En una instancia **Free** el sistema de archivos es **efímero**: Render no perm
 En una instancia **de pago** se puede montar un disco:
 
 1. Añadir al servicio un disco con `mountPath: /data`.
-2. Definir `ConnectionStrings__FakeGundamWikiAPI` como `Data Source=/data/app.db`.
+2. Definir `ConnectionStrings__FakeGundamWikiAPI` como `Data Source=/data/FakeGundamWikiAPI.db`.
 
 El bloque comentado de `render.yaml` muestra ambas líneas. Un disco solo puede montarse en una instancia de un servicio, así que la aplicación no debe escalar horizontalmente con SQLite.
 
