@@ -8,6 +8,10 @@ services:
     name: fakegundamwikiapi
     runtime: docker
     dockerfilePath: ./Dockerfile
+    # Free instance: 0.1 CPU / 512 MB, spins down after 15 minutes without traffic and loses
+    # local files on redeploy, restart or spin-down. That is intentional here: the SQLite
+    # database is a seeded demo, so a cold start recreates and reseeds it.
+    plan: free
     # Returns 200 without authentication; see the /health endpoint in Program.cs.
     healthCheckPath: /health
     envVars:
@@ -26,11 +30,10 @@ services:
       - key: Jwt__Key
         sync: false
 
-    # Persistent SQLite storage — PAID PLANS ONLY.
-    # Free instances cannot attach a disk, and their local files are lost on every redeploy,
-    # restart and idle spin-down: there the database is recreated and migrated on each cold
-    # start, which is fine for a demo and destructive for real content. To keep the data on a
-    # paid instance, uncomment the block below and add the connection string to envVars:
+    # Persistent SQLite storage — NOT USED, PAID PLANS ONLY.
+    # This project is a portfolio demo: losing the database on redeploy or idle spin-down is
+    # accepted, and the app reseeds it on startup. Keep the block below only if real content
+    # must survive; it requires a paid plan, because Free instances cannot attach a disk.
     #
     # disk:
     #   name: fakegundamwikiapi-data

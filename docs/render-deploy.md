@@ -29,6 +29,8 @@ Las variables anidadas de ASP.NET Core usan `__` como separador.
 
 ## Datos: instancia Free frente a instancia con disco
 
+Este proyecto es una demostración de portafolio: se acepta que la base se pierda y se vuelva a sembrar, así que el Blueprint fija `plan: free`.
+
 En una instancia **Free** el sistema de archivos es **efímero**: Render no permite discos persistentes, y cualquier cambio local se pierde al redesplegar, reiniciar o cuando el servicio se apaga por inactividad (15 minutos sin tráfico, con arranque posterior de alrededor de un minuto). La base SQLite se crea de nuevo y el sembrado inicial repone los datos de fábrica en cada arranque.
 
 En una instancia **de pago** se puede montar un disco:
