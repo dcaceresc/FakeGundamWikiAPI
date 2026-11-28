@@ -4,31 +4,36 @@
     Layout = null;
 }
 
-<form asp-action="Edit">
+<form asp-action="Edit" class="maint-form">
 
     <div class="mb-3">
         <label asp-for="ExampleName" class="form-label">Name</label>
         <input type="text" class="form-control" asp-for="ExampleName">
+        <span asp-validation-for="ExampleName" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="ExampleCode" class="form-label">Code</label>
         <textarea type="text" class="form-control" asp-for="ExampleCode" style="height:150px;resize:none;"></textarea>
+        <span asp-validation-for="ExampleCode" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="ExampleResult" class="form-label">Code</label>
         <textarea type="text" class="form-control" asp-for="ExampleResult" style="height:150px;resize:none;"></textarea>
+        <span asp-validation-for="ExampleResult" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="ExampleTypeId" class="form-label">Type</label>
         <select asp-for="ExampleTypeId" class="form-select" asp-items="@ViewBag.ExampleTypes"></select>
+        <span asp-validation-for="ExampleTypeId" class="maint-field__error"></span>
     </div>
 
 
-    <div class="form-group float-end">
-        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Guardar</button>
+    <div class="maint-form__actions">
+        <button type="button" class="btn maint-btn maint-btn--quiet" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn maint-btn maint-btn--primary">Guardar</button>
     </div>
 </form>
+

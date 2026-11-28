@@ -5,21 +5,23 @@
 }
 
 
-<form asp-action="Edit">
+<form asp-action="Edit" class="maint-form">
     <input type="hidden" asp-for="ConfigurationId" />
     <div class="mb-3">
         <label asp-for="ConfigurationName" class="form-label">Name</label>
         <input type="text" class="form-control" asp-for="ConfigurationName">
+        <span asp-validation-for="ConfigurationName" class="maint-field__error"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="ConfigurationValue" class="form-label">Value</label>
         <input type="text" class="form-control" asp-for="ConfigurationValue">
+        <span asp-validation-for="ConfigurationValue" class="maint-field__error"></span>
     </div>
 
 
-    <div class="form-group float-end">
-        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
-        <button type="submit" class="btn btn-primary">Guardar</button>
+    <div class="maint-form__actions">
+        <button type="button" class="btn maint-btn maint-btn--quiet" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn maint-btn maint-btn--primary">Guardar</button>
     </div>
 </form>
