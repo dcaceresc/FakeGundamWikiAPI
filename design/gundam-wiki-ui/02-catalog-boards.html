@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-direction="02-catalog-boards" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Direction 02 — Catalog boards · Fake Gundam Wiki API</title>
+<style>
+  /* ------------------------------------------------------------------
+     Direction 02 — "Catalog boards"
+     Strategy: light technical catalog. Editorial serif display, mono
+     labels, hairline rules, resource cards with authentic endpoint
+     lists, live search over the endpoint catalog.
+     Theme: light only.
+     Bootstrap 5.3 mapping: .navbar + .nav.nav-underline (docs subnav),
+     .input-group, .card + .card-header/.card-body/.card-footer,
+     .badge, .alert.alert-danger, .accordion (sample response).
+     ------------------------------------------------------------------ */
+  :root {
+    color-scheme: light;
+    --paper: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #fbfaf6;
+    --ink: #16181a;
+    --ink-2: #464b51;
+    --ink-3: #666c73;
+    --line: #e3dfd4;
+    --line-2: #cfc9ba;
+    --red: #a4231c;
+    --red-deep: #7f1a15;
+    --red-bg: #fceeec;
+    --blue: #1b4f7a;
+    --green: #1a5c33;
+    --green-bg: #e9f5ee;
+    --amber: #7a4a06;
+    --amber-bg: #fbf1dd;
+    --focus: #144a8c;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--blue); }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .skip {
+    position: absolute; left: 12px; top: -80px; z-index: 40;
+    background: var(--red); color: #fff; padding: 9px 14px;
+    border-radius: var(--radius-sm); font-weight: 650; text-decoration: none;
+  }
+  .skip:focus { top: 10px; }
+  :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  .dirbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 7px 24px; background: #efece4; border-bottom: 1px dashed var(--line-2);
+    font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .dirbar__tag {
+    background: var(--red); color: #fff; padding: 1px 7px; border-radius: 3px;
+    font-weight: 700; letter-spacing: .06em;
+  }
+  .dirbar b { color: var(--ink); font-weight: 600; }
+  .dirbar__tradeoff { color: var(--ink-2); }
+
+  /* Header + primary nav */
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead__inner, .subnav__inner, .page, .foot__inner {
+    max-width: 1320px; margin: 0 auto; padding: 0 44px;
+  }
+  .masthead__inner { display: flex; align-items: center; gap: 22px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+  .brand__mark { width: 30px; height: 30px; flex: none; }
+  .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand__name { font: 600 15px/1.2 var(--sans); letter-spacing: -.01em; }
+  .brand__sub { font: 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+  .primarynav { display: flex; align-items: center; gap: 4px; margin-left: 14px; }
+  .primarynav a {
+    padding: 8px 11px; border-radius: var(--radius-sm); text-decoration: none;
+    color: var(--ink-2); font-weight: 550; font-size: 14px;
+  }
+  .primarynav a:hover { background: var(--surface-2); color: var(--ink); }
+  .primarynav a[aria-current="page"] { color: var(--ink); background: #f1eee6; font-weight: 650; }
+  .masthead__actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+    font: 600 13.5px/1 var(--sans); cursor: pointer; text-decoration: none;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn:hover { background: var(--surface-2); }
+  .btn--red { background: var(--red); border-color: var(--red-deep); color: #fff; }
+  .btn--red:hover { background: var(--red-deep); }
+  .btn--sm { min-height: 30px; padding: 0 10px; font-size: 12.5px; }
+  .btn--quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn--quiet:hover { background: #f1eee6; color: var(--ink); }
+
+  /* Docs subnav */
+  .subnav { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .subnav__inner { display: flex; align-items: center; gap: 2px; overflow-x: auto; }
+  .subnav__label {
+    font: 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); padding-right: 12px; margin-right: 8px; border-right: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .subnav a {
+    padding: 11px 10px 9px; border-bottom: 2px solid transparent;
+    text-decoration: none; color: var(--ink-2); font-size: 13.5px; white-space: nowrap;
+  }
+  .subnav a:hover { color: var(--ink); border-bottom-color: var(--line-2); }
+  .subnav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--red); font-weight: 650; }
+
+  /* Page frame */
+  .page { padding: 34px 44px 40px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: start; }
+  .eyebrow {
+    font: 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 12px;
+  }
+  .hero h1 {
+    font: 400 46px/1.08 var(--serif); letter-spacing: -.02em; color: var(--ink);
+    max-width: 17ch;
+  }
+  .hero h1 em { font-style: italic; color: var(--red); }
+  .hero__lead { margin-top: 14px; max-width: 62ch; color: var(--ink-2); font-size: 15.5px; }
+  .hero__meta {
+    margin-top: 16px; display: flex; gap: 16px; flex-wrap: wrap;
+    font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .hero__meta b { color: var(--ink); font-weight: 600; }
+
+  /* Search */
+  .searchbar { margin-top: 22px; }
+  .searchbar__row { display: flex; gap: 10px; align-items: center; }
+  .searchbar label {
+    display: block; font: 10.5px/1 var(--mono); letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px;
+  }
+  .inputwrap { position: relative; flex: 1 1 auto; }
+  .inputwrap svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--ink-3); pointer-events: none;
+  }
+  .inputwrap input {
+    width: 100%; height: 40px; padding: 0 12px 0 37px;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    font: 14px/1 var(--sans);
+  }
+  .inputwrap input::placeholder { color: var(--ink-3); }
+  .statusline {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 10px; font-size: 13px; color: var(--ink-3); min-height: 24px;
+  }
+  .statusline b { color: var(--ink); }
+
+  /* Try-it card */
+  .tryit {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: 0 1px 0 rgba(22, 24, 26, .04);
+    overflow: hidden;
+  }
+  .tryit__head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 11px 14px; border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .tryit__title { font: 600 13px/1 var(--sans); }
+  .tryit__path { font: 12px/1 var(--mono); color: var(--ink-3); margin-left: auto; }
+  .tryit__body { padding: 13px 14px 14px; }
+  pre {
+    margin: 0; background: #f4f2ec; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 11px 12px; overflow: auto;
+    font: 12.5px/1.6 var(--mono); color: #23272b;
+  }
+  .codeblock { position: relative; }
+  .codeblock .btn {
+    position: absolute; top: 7px; right: 7px; background: var(--surface);
+    box-shadow: 0 1px 2px rgba(22,24,26,.08);
+  }
+  .tryit__foot { display: flex; align-items: center; gap: 10px; margin-top: 11px; flex-wrap: wrap; }
+  .tryit__foot span { font: 11.5px/1.4 var(--mono); color: var(--ink-3); }
+  details.response { margin-top: 11px; border-top: 1px solid var(--line); padding-top: 10px; }
+  details.response summary {
+    cursor: pointer; font: 600 12.5px/1 var(--sans); color: var(--ink-2);
+    list-style: none; display: flex; align-items: center; gap: 7px; padding: 5px 0;
+  }
+  details.response summary::-webkit-details-marker { display: none; }
+  details.response summary::before {
+    content: "▸"; color: var(--red); font-size: 11px; transition: transform .15s ease;
+  }
+  details.response[open] summary::before { content: "▾"; }
+  details.response summary:hover { color: var(--ink); }
+  details.response pre { margin-top: 9px; max-height: 190px; }
+
+  /* Catalog */
+  .catalog { margin-top: 30px; }
+  .catalog__head {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    border-top: 2px solid var(--ink); padding-top: 12px; margin-bottom: 18px;
+  }
+  .catalog__head h2 { font: 600 17px/1.2 var(--sans); letter-spacing: -.01em; }
+  .catalog__head p { font: 11.5px/1.4 var(--mono); color: var(--ink-3); }
+  .catalog__head .linkbtn { margin-left: auto; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px 15px 12px;
+    display: flex; flex-direction: column; gap: 10px; min-height: 176px;
+  }
+  .card:hover { border-color: var(--line-2); }
+  .card__head { display: flex; align-items: baseline; gap: 9px; }
+  .card__index {
+    font: 600 11.5px/1 var(--mono); color: var(--red);
+    border-bottom: 1.5px solid var(--red); padding-bottom: 2px;
+  }
+  .card__name { font: 600 16px/1.25 var(--sans); letter-spacing: -.01em; }
+  .card__name a { color: var(--ink); text-decoration: none; }
+  .card__name a:hover { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .card__count { margin-left: auto; font: 11px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .calls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .calls li { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .calls code {
+    font: 12px/1.4 var(--mono); color: var(--ink-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .verb {
+    font: 700 9.5px/1 var(--mono); letter-spacing: .06em;
+    border-radius: 3px; padding: 3px 5px; flex: none;
+    border: 1px solid transparent;
+  }
+  .verb--get { color: var(--blue); background: #eaf1f8; border-color: #c6d8ea; }
+  .verb--post { color: var(--green); background: var(--green-bg); border-color: #c2e0cf; }
+  .verb--put { color: var(--amber); background: var(--amber-bg); border-color: #e6d2a8; }
+  .verb--del { color: var(--red); background: var(--red-bg); border-color: #eec5c1; }
+  .card__more { font: 11.5px/1 var(--mono); color: var(--ink-3); }
+  .card__more a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+  .card__foot {
+    margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 8px;
+    font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .card__foot .arrow { color: var(--red); font-weight: 700; }
+  .card__open {
+    margin-left: auto; color: var(--red-deep); text-decoration: none;
+    font: 600 11.5px/1.4 var(--sans); padding: 3px 2px;
+  }
+  .card__open:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Error card */
+  .card--error { border-color: #e2b6b1; background: var(--red-bg); }
+  .card--error .card__index { color: var(--red-deep); border-bottom-color: var(--red-deep); }
+  .card--error .card__foot { border-top-color: #e6c6c2; }
+  .errorstate { display: flex; gap: 9px; align-items: flex-start; }
+  .errorstate svg { width: 17px; height: 17px; flex: none; color: var(--red-deep); margin-top: 2px; }
+  .errorstate strong { display: block; font: 600 13px/1.4 var(--sans); color: var(--red-deep); }
+  .errorstate p { font-size: 12.5px; color: #6a2a25; margin-top: 2px; }
+  .errorstate .btn { margin-top: 8px; background: var(--surface); border-color: #d8ada8; color: var(--red-deep); }
+
+  /* Empty state */
+  .empty {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--line-2); border-radius: var(--radius);
+    background: var(--surface-2); padding: 26px 24px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .empty__mark {
+    width: 42px; height: 42px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; border: 1px solid var(--line-2);
+    background: var(--surface); color: var(--ink-3);
+  }
+  .empty h3 { font: 600 16px/1.3 var(--sans); }
+  .empty p { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; }
+  .empty p code { font: 12.5px/1.5 var(--mono); background: #f1eee6; border-radius: 3px; padding: 1px 4px; }
+  .empty .actions { margin-left: auto; display: flex; gap: 8px; }
+  .linkbtn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--red-deep); font: 600 12.5px/1.4 var(--sans);
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .linkbtn:hover { color: var(--red); }
+
+  /* Aside strip */
+  .strip {
+    margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  }
+  .strip__cell {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 13px 15px;
+  }
+  .strip__cell h3 {
+    font: 600 10.5px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 8px;
+  }
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rows li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+  .rows code { font: 12px/1.5 var(--mono); color: var(--ink-2); }
+  .rows .tag {
+    margin-left: auto; font: 10.5px/1 var(--mono); color: var(--ink-3);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 6px; white-space: nowrap;
+  }
+
+  footer.foot { border-top: 1px solid var(--line); background: var(--surface); margin-top: 34px; }
+  .foot__inner {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 44px; font: 11.5px/1.5 var(--mono); color: var(--ink-3);
+  }
+  .foot__inner span { white-space: nowrap; }
+  .foot__inner .sep { color: var(--line-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+  @media (max-width: 1180px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .grid, .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .masthead__inner, .subnav__inner, .page { padding-left: 24px; padding-right: 24px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<div class="dirbar" role="note" aria-label="Design direction note">
+  <span class="dirbar__tag">Direction 02</span>
+  <b>Catalog boards</b>
+  <span>Theme: light only · nav: top masthead + docs subnav</span>
+  <span class="dirbar__tradeoff">Tradeoff: strong identity and readable cards; fewer rows fit and comparison is slower.</span>
+</div>
+
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 3.1a1.6 1.6 0 0 0-1.5-1H3.6A1.6 1.6 0 0 0 2 3.7v5.5c0 .7.4 1.2 1 1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.8 15 14H1L8 1.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.7" r=".95" fill="currentColor"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 16 16"><rect x="2.2" y="3.4" width="11.6" height="9.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 6.6h6M5 9.4h3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.6 7V5.2a2.4 2.4 0 0 1 4.8 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </defs>
+</svg>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="brand" href="#main">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="30" height="30" rx="6" fill="#16181a"/>
+        <path d="M16 6.5 25 11.6v9.2L16 26l-9-5.2v-9.2L16 6.5Z" fill="none" stroke="#f6f4ef" stroke-width="1.6"/>
+        <path d="M16 11.4 21.2 14.4v6L16 23.4 10.8 20.4v-6L16 11.4Z" fill="#a4231c"/>
+      </svg>
+      <span class="brand__text">
+        <span class="brand__name">Fake Gundam Wiki API</span>
+        <span class="brand__sub">Documentation</span>
+      </span>
+    </a>
+
+    <nav class="primarynav" aria-label="Primary">
+      <a href="#main" aria-current="page">Docs</a>
+      <a href="#catalog">Resources</a>
+      <a href="#main">Maintainer</a>
+    </nav>
+
+    <div class="masthead__actions">
+      <span style="font:11px/1 var(--mono);color:var(--ink-3);letter-spacing:.06em">v1.0</span>
+      <a class="btn btn--quiet" href="#main">Status</a>
+      <a class="btn btn--red" href="#main">Sign in</a>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Documentation sections">
+  <div class="subnav__inner">
+    <span class="subnav__label">Reference</span>
+    <a href="#main" aria-current="page">Overview</a>
+    <a href="#main">Auth</a>
+    <a href="#main">Affiliations</a>
+    <a href="#main">Characters</a>
+    <a href="#main">Manufacturers</a>
+    <a href="#main">Mobile Suits</a>
+    <a href="#main">Roles</a>
+    <a href="#main">Series</a>
+    <a href="#main">Universes</a>
+    <a href="#main">Users</a>
+  </div>
+</nav>
+
+<main id="main" class="page">
+  <section class="hero" aria-labelledby="home-title">
+    <div>
+      <p class="eyebrow">Fictional demo API · portfolio build</p>
+      <h1 id="home-title">The Gundam wiki, <em>over HTTP.</em></h1>
+      <p class="hero__lead">
+        Nine resources and 42 documented calls covering universes, series, mobile suits,
+        characters, manufacturers, affiliations, roles and users. Every list call returns
+        nested manufacturer, series and universe data, so one request is enough to render a record.
+      </p>
+      <p class="hero__meta">
+        <span><b>9</b> resources</span>
+        <span><b>42</b> calls</span>
+        <span>Auth: <b>POST /api/auth/login</b></span>
+        <span>Format: <b>JSON over HTTPS</b></span>
+      </p>
+
+      <form class="searchbar" role="search" onsubmit="return false" aria-label="Search the endpoint catalog">
+        <label for="catalog-search">Search resources and endpoints</label>
+        <div class="searchbar__row">
+          <div class="inputwrap">
+            <svg aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+            <input id="catalog-search" type="search" autocomplete="off"
+                   placeholder="Try “mobile suits”, “pilots”, “/api/series”, “universe”…">
+          </div>
+          <button class="btn" type="button" id="clear-search" hidden>Clear search</button>
+        </div>
+        <p class="statusline" id="statusline" role="status" aria-live="polite">
+          <span id="count"><b>9</b> resources · <b>42</b> documented calls</span>
+          <span style="color:var(--ink-3)" aria-hidden="true">·</span>
+          <span id="scope">Search covers resource names, endpoint paths and nested fields</span>
+        </p>
+      </form>
+    </div>
+
+    <aside class="tryit" aria-labelledby="tryit-title">
+      <div class="tryit__head">
+        <span class="verb verb--get">GET</span>
+        <h2 class="tryit__title" id="tryit-title">Try it</h2>
+        <span class="tryit__path">/api/mobile-suits/1</span>
+      </div>
+      <div class="tryit__body">
+        <div class="codeblock">
+          <pre><code id="snippet">fetch('/api/mobile-suits/1', {
+  method: 'GET',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN_HERE',
+    'Content-Type': 'application/json'
+  }
+})
+.then(res =&gt; res.json())
+.then(json =&gt; console.log(json))</code></pre>
+          <button class="btn btn--sm" type="button" id="copy-snippet" aria-label="Copy the example request">
+            <svg aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy
+          </button>
+        </div>
+        <div class="tryit__foot">
+          <span><svg aria-hidden="true" focusable="false" style="width:12px;height:12px;vertical-align:-1px"><use href="#i-lock"/></svg> Bearer token required</span>
+          <button class="linkbtn" type="button" style="margin-left:auto">Open in reference</button>
+        </div>
+        <details class="response">
+          <summary>Sample response · 200 OK</summary>
+          <pre><code>{
+  "mobileSuitId": 1,
+  "mobileSuitName": "RX-78-2 Gundam",
+  "mobileSuitUnitType": "Prototype Close Quarters Combat Mobile Suit",
+  "manufacturer": { "manufacturerName": "Earth Federation" },
+  "serie": { "serieName": "Mobile Suit Gundam",
+             "universe": { "universeName": "Universal Century" } },
+  "pilots": [ { "characterName": "Amuro Ray",
+                "characterClassification": "Newtype" } ]
+}</code></pre>
+        </details>
+      </div>
+    </aside>
+  </section>
+
+  <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="catalog__head">
+      <h2 id="catalog-title">Resources</h2>
+      <p>Every resource supports list, read, create, update and retire</p>
+    </div>
+
+    <div class="grid" id="grid">
+      <article class="card" data-search="mobile suits mobile-suits robots rx-78-2 zaku gundam pilot manufacturer series universe get post put delete">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">01</span>
+          <h3 class="card__name"><a href="#main">Mobile Suits</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/mobile-suits</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/mobile-suits/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/mobile-suits/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · pilots nested</p>
+        <footer class="card__foot">
+          <span>34 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Mobile Suits reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="characters people pilots amuro ray char aznable newtype affiliations get post put delete">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">02</span>
+          <h3 class="card__name"><a href="#main">Characters</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/characters</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/characters/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/characters/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · affiliations nested</p>
+        <footer class="card__foot">
+          <span>28 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Characters reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="series shows mobile suit gundam zeta unicorn seed get post put delete universe">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">03</span>
+          <h3 class="card__name"><a href="#main">Series</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/series</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/series/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/series/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · universe nested</p>
+        <footer class="card__foot">
+          <span>13 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Series reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="universes eras universal century cosmic era after colony post disaster get post put delete">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">04</span>
+          <h3 class="card__name"><a href="#main">Universes</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/universes</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/universes/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/universes/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · parent of series</p>
+        <footer class="card__foot">
+          <span>6 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Universes reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="manufacturers builders earth federation zeonic company anaheim electronics get post put delete">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">05</span>
+          <h3 class="card__name"><a href="#main">Manufacturers</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/manufacturers</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/manufacturers/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/manufacturers/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · referenced by suites</p>
+        <footer class="card__foot">
+          <span>4 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Manufacturers reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="affiliations factions earth federation forces karaba londo bell zeon get post put delete purpose">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">06</span>
+          <h3 class="card__name"><a href="#main">Affiliations</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/affiliations</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/affiliations/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/affiliations/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · purpose field</p>
+        <footer class="card__foot">
+          <span>3 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Affiliations reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card" data-search="roles permissions administrator user security access get post put delete">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">07</span>
+          <h3 class="card__name"><a href="#main">Roles</a></h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--get">GET</span><code>/api/roles</code></li>
+          <li><span class="verb verb--get">GET</span><code>/api/roles/1</code></li>
+          <li><span class="verb verb--del">DEL</span><code>/api/roles/1</code></li>
+        </ul>
+        <p class="card__more"><a href="#main">+ 2 more calls</a> · assign to users</p>
+        <footer class="card__foot">
+          <span>2 records</span>
+          <a class="card__open" href="#main" aria-label="Open the Roles reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <article class="card card--error" data-search="users accounts administrator user get post put delete" aria-labelledby="users-card-title">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">08</span>
+          <h3 class="card__name" id="users-card-title">Users</h3>
+          <span class="card__count">5 calls</span>
+        </header>
+        <div class="errorstate">
+          <svg aria-hidden="true" focusable="false"><use href="#i-alert"/></svg>
+          <div>
+            <strong>Reference did not load</strong>
+            <p>The examples table returned 500. Five calls are documented but their snippets are missing.</p>
+            <button class="btn btn--sm" type="button" id="users-retry">Retry loading Users</button>
+          </div>
+        </div>
+        <footer class="card__foot">
+          <span>Users · retry available</span>
+        </footer>
+      </article>
+
+      <article class="card" data-search="auth login token refresh bearer security post authentication">
+        <header class="card__head">
+          <span class="card__index" aria-hidden="true">09</span>
+          <h3 class="card__name"><a href="#main">Auth</a></h3>
+          <span class="card__count">2 calls</span>
+        </header>
+        <ul class="calls">
+          <li><span class="verb verb--post">POST</span><code>/api/auth/login</code></li>
+          <li><span class="verb verb--post">POST</span><code>/api/auth/refreshToken</code></li>
+        </ul>
+        <p class="card__more">Start here: every other call needs the token</p>
+        <footer class="card__foot">
+          <span>JWT · 60 min</span>
+          <a class="card__open" href="#main" aria-label="Open the Auth reference">Reference <span class="arrow" aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <div class="empty" id="empty" hidden role="region" aria-labelledby="empty-title">
+        <span class="empty__mark" aria-hidden="true">
+          <svg style="width:19px;height:19px"><use href="#i-empty"/></svg>
+        </span>
+        <div>
+          <h3 id="empty-title">No endpoints match “<span id="empty-term"></span>”</h3>
+          <p>The catalog covers 9 resources and 42 calls. Try a resource name, a path such as <code>/api/series</code>, or a field such as <code>pilots</code>.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="empty-clear">Clear search</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Reference shortcuts">
+    <div class="strip__cell">
+      <h3>Quick start</h3>
+      <ul class="rows">
+        <li><code>POST /api/auth/login</code><span class="tag">token</span></li>
+        <li><code>GET /api/mobile-suits</code><span class="tag">34 rows</span></li>
+        <li><code>GET /api/characters/1</code><span class="tag">nested</span></li>
+      </ul>
+    </div>
+    <div class="strip__cell">
+      <h3>Field notes</h3>
+      <ul class="rows">
+        <li>Retire is <code>DELETE</code>, it toggles <code>isActive</code></li>
+        <li>Ids are integers, not slugs</li>
+        <li>Dates arrive as ISO 8601 strings</li>
+      </ul>
+    </div>
+    <div class="strip__cell">
+      <h3>Maintainer area</h3>
+      <ul class="rows">
+        <li>Examples<span class="tag">42 rows</span></li>
+        <li>Example types<span class="tag">9 rows</span></li>
+        <li>Configurations<span class="tag">site status</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <span>Fake Gundam Wiki API · fictional demo for portfolio use</span>
+    <span class="sep">|</span>
+    <span>Demonstration data</span>
+    <span class="sep">|</span>
+    <span>Target: Bootstrap 5.3.9 · Bootstrap Icons 1.13.2</span>
+    <span class="sep">|</span>
+    <span>Theme: light only</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+
+    var input = document.getElementById("catalog-search");
+    var cards = Array.prototype.slice.call(document.querySelectorAll("#grid .card"));
+    var count = document.getElementById("count");
+    var scope = document.getElementById("scope");
+    var empty = document.getElementById("empty");
+    var emptyTerm = document.getElementById("empty-term");
+    var clearButtons = [document.getElementById("clear-search"), document.getElementById("empty-clear")];
+
+    function apply() {
+      var term = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var haystack = (card.getAttribute("data-search") || "") + " " + card.textContent.toLowerCase();
+        var match = term === "" || haystack.indexOf(term) !== -1;
+        card.hidden = !match;
+        if (match) { shown += 1; }
+      });
+
+      empty.hidden = shown !== 0;
+      emptyTerm.textContent = input.value.trim();
+      clearButtons.forEach(function (button) { if (button) { button.hidden = term === ""; } });
+
+      if (shown === 0) {
+        count.textContent = "No resources match";
+        scope.textContent = "Adjust the term or clear the search";
+      } else if (term === "") {
+        count.innerHTML = "<b>9</b> resources · <b>42</b> documented calls";
+        scope.textContent = "Search covers resource names, endpoint paths and nested fields";
+      } else {
+        count.textContent = shown + " of 9 resources match “" + input.value.trim() + "”";
+        scope.textContent = "Filtered view · clear the search to see all 42 calls";
+      }
+    }
+
+    if (input) {
+      input.addEventListener("input", apply);
+      input.addEventListener("search", apply);
+    }
+    clearButtons.forEach(function (button) {
+      if (!button) { return; }
+      button.addEventListener("click", function () {
+        input.value = "";
+        apply();
+        input.focus();
+      });
+    });
+
+    // Copy affordance.
+    var live = document.createElement("p");
+    live.setAttribute("role", "status");
+    live.className = "visually-hidden";
+    document.body.appendChild(live);
+    var copy = document.getElementById("copy-snippet");
+    if (copy) {
+      copy.addEventListener("click", function () {
+        var text = document.getElementById("snippet").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            live.textContent = "Example request copied to the clipboard.";
+          }, function () {
+            live.textContent = "Copy failed. Select the snippet and copy it manually.";
+          });
+        } else {
+          live.textContent = "Copy is unavailable in this browser. Select the snippet and copy it manually.";
+        }
+      });
+    }
+
+    // Users card error retry turns the card into a working reference card.
+    var retry = document.getElementById("users-retry");
+    var usersCard = retry && retry.closest(".card");
+    if (retry) {
+      retry.addEventListener("click", function () {
+        usersCard.classList.remove("card--error");
+        usersCard.innerHTML =
+          '<header class="card__head"><span class="card__index" aria-hidden="true">08</span>' +
+          '<h3 class="card__name"><a href="#main">Users</a></h3><span class="card__count">5 calls</span></header>' +
+          '<ul class="calls"><li><span class="verb verb--get">GET</span><code>/api/users</code></li>' +
+          '<li><span class="verb verb--get">GET</span><code>/api/users/1</code></li>' +
+          '<li><span class="verb verb--del">DEL</span><code>/api/users/1</code></li></ul>' +
+          '<p class="card__more"><a href="#main">+ 2 more calls</a> · roles nested</p>' +
+          '<footer class="card__foot"><span>2 records</span>' +
+          '<a class="card__open" href="#main" aria-label="Open the Users reference">Reference <span class="arrow" aria-hidden="true">&#8594;</span></a></footer>';
+        live.textContent = "Users reference loaded. Five calls available.";
+      });
+    }
+
+  })();
+</script>
+</body>
+</html>

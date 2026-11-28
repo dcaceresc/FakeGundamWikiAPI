@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en" data-direction="03-inspector-split">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Direction 03 — Inspector split · Fake Gundam Wiki API</title>
+<style>
+  /* ------------------------------------------------------------------
+     Direction 03 — "Inspector split"
+     Strategy: master-detail workspace. Icon rail, filtered record list,
+     persistent inspector with tabs and a request dock. The theme follows
+     the operating system and can be switched by hand (both themes).
+     Bootstrap 5.3 mapping: .nav.flex-column (icon rail),
+     .list-group + .list-group-item.active, .nav-tabs, .card,
+     .alert.alert-warning, .collapse (response dock), .btn-group.
+     ------------------------------------------------------------------ */
+  :root {
+    color-scheme: light;
+    --bg: #eef0f2;
+    --surface: #ffffff;
+    --surface-2: #f7f8f9;
+    --hover: #f1f4f6;
+    --line: #dde2e6;
+    --line-2: #c3ccd3;
+    --ink: #13181d;
+    --ink-2: #49525a;
+    --ink-3: #667079;
+    --accent: #0f6b5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e4f1ed;
+    --focus: #12518f;
+    --warn: #7a4a06;
+    --warn-bg: #fdf4e3;
+    --warn-line: #e4cda0;
+    --ok: #17603c;
+    --ok-bg: #e8f4ec;
+    --ok-line: #b9dcc6;
+    --code-bg: #f5f7f8;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0f1317;
+      --surface: #151b21;
+      --surface-2: #1a2128;
+      --hover: #1e2730;
+      --line: #28323b;
+      --line-2: #3a4753;
+      --ink: #e7eef4;
+      --ink-2: #b5c2cd;
+      --ink-3: #93a1ad;
+      --accent: #5ac9b0;
+      --accent-ink: #08211c;
+      --accent-soft: #122c27;
+      --focus: #79b6f2;
+      --warn: #f0c98a;
+      --warn-bg: #2a2114;
+      --warn-line: #6b5320;
+      --ok: #8fe0ad;
+      --ok-bg: #10251a;
+      --ok-line: #2f6a48;
+      --code-bg: #0e1319;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f1317;
+    --surface: #151b21;
+    --surface-2: #1a2128;
+    --hover: #1e2730;
+    --line: #28323b;
+    --line-2: #3a4753;
+    --ink: #e7eef4;
+    --ink-2: #b5c2cd;
+    --ink-3: #93a1ad;
+    --accent: #5ac9b0;
+    --accent-ink: #08211c;
+    --accent-soft: #122c27;
+    --focus: #79b6f2;
+    --warn: #f0c98a;
+    --warn-bg: #2a2114;
+    --warn-line: #6b5320;
+    --ok: #8fe0ad;
+    --ok-bg: #10251a;
+    --ok-line: #2f6a48;
+    --code-bg: #0e1319;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, dl, dd, dt { margin: 0; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .skip {
+    position: absolute; left: 12px; top: -80px; z-index: 40;
+    background: var(--accent); color: var(--accent-ink);
+    padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 650; text-decoration: none;
+  }
+  .skip:focus { top: 12px; }
+  :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+  .dirbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 6px 16px; background: var(--surface-2);
+    border-bottom: 1px dashed var(--line-2);
+    font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .dirbar__tag {
+    background: var(--accent); color: var(--accent-ink);
+    padding: 1px 7px; border-radius: 3px; font-weight: 700; letter-spacing: .06em;
+  }
+  .dirbar b { color: var(--ink); font-weight: 600; }
+  .dirbar__tradeoff { color: var(--ink-2); }
+
+  /* Shell */
+  .shell {
+    display: grid;
+    grid-template-columns: 84px minmax(300px, 348px) minmax(0, 1fr);
+    grid-template-rows: 58px minmax(0, 1fr) auto;
+    min-height: calc(100vh - 30px);
+  }
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .brand__mark { width: 26px; height: 26px; flex: none; }
+  .brand__name { font-weight: 660; letter-spacing: -.01em; }
+  .brand__tagline { color: var(--ink-3); font-size: 12px; border-left: 1px solid var(--line); padding-left: 10px; }
+  .topbar__right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 32px; padding: 0 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+    font: 600 13px/1 var(--sans); cursor: pointer; text-decoration: none;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn:hover { background: var(--hover); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn--primary:hover { filter: brightness(1.06); background: var(--accent); }
+  .btn--sm { min-height: 28px; padding: 0 9px; font-size: 12.5px; }
+  .theme-toggle { gap: 7px; }
+  .theme-toggle .label { font-variant-numeric: tabular-nums; }
+  .userchip { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent-soft); border: 1px solid var(--line-2);
+    font: 600 10.5px/1 var(--mono); color: var(--accent);
+  }
+
+  /* Icon rail */
+  .rail {
+    grid-row: 2 / 4;
+    background: var(--surface); border-right: 1px solid var(--line);
+    padding: 10px 6px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .rail__group {
+    display: flex; flex-direction: column; gap: 2px;
+    padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .rail__group:last-of-type { border-bottom: 0; }
+  .rail a {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 7px 2px; border-radius: var(--radius-sm);
+    color: var(--ink-3); text-decoration: none; font-size: 10px; line-height: 1.2;
+    text-align: center;
+  }
+  .rail a svg { width: 17px; height: 17px; }
+  .rail a:hover { background: var(--hover); color: var(--ink); }
+  .rail a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+
+  /* Master list */
+  .master {
+    background: var(--surface); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .master__head { padding: 12px 12px 10px; border-bottom: 1px solid var(--line); }
+  .master__title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .master__title h1 { font-size: 15px; font-weight: 660; letter-spacing: -.01em; }
+  .master__title span { font: 11.5px/1 var(--mono); color: var(--ink-3); margin-left: auto; }
+  .search { position: relative; margin-bottom: 8px; }
+  .search svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--ink-3); pointer-events: none;
+  }
+  .search input {
+    width: 100%; height: 32px; padding: 0 10px 0 30px;
+    background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    font: 12.8px/1 var(--sans);
+  }
+  .segmented {
+    display: flex; gap: 2px; padding: 2px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .segmented button {
+    flex: 1 1 0; min-height: 26px; border: 0; border-radius: 4px;
+    background: transparent; color: var(--ink-2); font: 600 12px/1 var(--sans); cursor: pointer;
+  }
+  .segmented button:hover { background: var(--hover); color: var(--ink); }
+  .segmented button[aria-pressed="true"] {
+    background: var(--surface); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .list {
+    list-style: none; margin: 0; padding: 6px;
+    display: flex; flex-direction: column; gap: 2px;
+    flex: 1 1 auto; min-height: 0; overflow: auto;
+  }
+  .item {
+    display: block; width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: 7px 9px; cursor: pointer; color: inherit; font: inherit;
+  }
+  .item:hover { background: var(--hover); }
+  .item[aria-current="true"] {
+    background: var(--accent-soft); border-color: var(--line-2);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .item__name { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .item[aria-current="true"] .item__name { color: var(--ink); }
+  .item__id { font: 11px/1 var(--mono); color: var(--ink-3); font-weight: 400; margin-left: auto; }
+  .item__type { font-size: 11.8px; color: var(--ink-3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item__meta { display: flex; gap: 8px; font: 11px/1.5 var(--mono); color: var(--ink-3); }
+  .item__state { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  .item__state--active { color: var(--ok); }
+  .item__state--retired { color: var(--warn); }
+  .skeleton { padding: 8px 9px; border-radius: var(--radius-sm); }
+  .skeleton__bar {
+    height: 9px; border-radius: 3px; background: var(--line);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .skeleton__bar + .skeleton__bar { margin-top: 6px; width: 62%; }
+  @keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .loadingnote {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 12px; font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .master__foot {
+    margin-top: auto; border-top: 1px solid var(--line);
+    padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+    font: 11.5px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .master__foot .btn { margin-left: auto; }
+
+  /* Inspector */
+  .detail { min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+  .detail__head {
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    padding: 12px 20px 0;
+  }
+  .crumbs { display: flex; align-items: center; gap: 6px; font: 11.5px/1.4 var(--mono); color: var(--ink-3); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .titlebar { display: flex; align-items: flex-start; gap: 12px; margin-top: 7px; }
+  .titlebar h2 { font-size: 21px; line-height: 1.2; font-weight: 660; letter-spacing: -.015em; }
+  .titlebar__sub { color: var(--ink-3); font-size: 12.5px; margin-top: 3px; }
+  .titlebar__actions { margin-left: auto; display: flex; gap: 7px; align-items: flex-start; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font: 600 11.5px/1 var(--sans); border-radius: 999px; padding: 4px 9px; border: 1px solid;
+  }
+  .badge--active { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+
+  .tabs { display: flex; gap: 4px; margin-top: 11px; }
+  .tabs [role="tab"] {
+    background: transparent; border: 0; border-bottom: 2px solid transparent;
+    padding: 8px 10px 9px; cursor: pointer;
+    font: 600 12.8px/1 var(--sans); color: var(--ink-2); border-radius: 4px 4px 0 0;
+  }
+  .tabs [role="tab"]:hover { background: var(--hover); color: var(--ink); }
+  .tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabs .tabcount {
+    font: 600 10.5px/1 var(--mono); color: var(--ink-3);
+    border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 5px; margin-left: 3px;
+  }
+
+  .detail__body { padding: 14px 20px 18px; overflow: auto; min-height: 0; }
+  [role="tabpanel"]:focus-visible { outline-offset: 4px; }
+  .section-title {
+    font: 600 10.5px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0 0 9px;
+  }
+  .speclist {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px 0; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .speclist > div { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .speclist dt { font: 10.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .speclist dd { margin: 2px 0 0; font-size: 13.5px; color: var(--ink); }
+  .speclist dd .sub { display: block; font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .alert {
+    display: flex; align-items: flex-start; gap: 9px;
+    background: var(--warn-bg); border: 1px solid var(--warn-line);
+    border-left: 3px solid #c08a2a; border-radius: var(--radius-sm);
+    padding: 8px 10px 8px 11px; margin-top: 14px; color: var(--ink-2); font-size: 12.8px;
+  }
+  .alert strong { color: var(--ink); font-weight: 660; }
+  .alert > svg { width: 15px; height: 15px; flex: none; color: var(--warn); margin-top: 2px; }
+  .alert__body { flex: 1 1 auto; }
+  .alert__body .btn { margin-top: 6px; }
+
+  .pilotrow {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 9px 11px;
+  }
+  .consequence {
+    margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); padding: 10px 12px;
+  }
+  .consequence h4 {
+    margin: 0 0 4px; font: 600 10.5px/1 var(--mono); letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .consequence p { font-size: 12.8px; color: var(--ink-2); }
+  .consequence code { font: 12px/1.5 var(--mono); color: var(--ink-2); }
+  .pilotrow__meta { font-size: 12px; color: var(--ink-3); }
+  .pill {
+    margin-left: auto; font: 11px/1 var(--mono); color: var(--ink-2);
+    background: var(--surface-2); border: 1px solid var(--line-2);
+    border-radius: 999px; padding: 3px 8px;
+  }
+
+  /* Request dock */
+  .dock {
+    margin-top: auto; background: var(--surface); border-top: 1px solid var(--line);
+    padding: 10px 20px 14px;
+  }
+  .dock__head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .dock__label { font: 600 10.5px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+  .endpoint {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 12.5px/1 var(--mono); color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 4px;
+    padding: 4px 8px;
+  }
+  .verb {
+    font: 700 9.5px/1 var(--mono); letter-spacing: .06em;
+    color: #0b2417; background: #8ddcae; border-radius: 3px; padding: 3px 5px;
+  }
+  .dock__head .linkbtn { margin-left: auto; }
+  .linkbtn {
+    background: none; border: 0; padding: 3px 0; cursor: pointer;
+    color: var(--accent); font: 600 12.5px/1.4 var(--sans);
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .linkbtn:hover { filter: brightness(1.1); }
+  .codewrap { position: relative; }
+  pre {
+    margin: 0; background: var(--code-bg); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 9px 10px; overflow: auto;
+    font: 12px/1.55 var(--mono); color: var(--ink-2);
+  }
+  .codewrap pre { padding-right: 88px; }
+  .codewrap .btn {
+    position: absolute; top: 6px; right: 6px; min-height: 26px; padding: 0 8px;
+    background: var(--surface); border-color: var(--line-2); color: var(--ink-2);
+    font-size: 11.5px;
+  }
+  details.response { margin-top: 8px; }
+  details.response summary {
+    cursor: pointer; font: 600 12px/1.4 var(--sans); color: var(--ink-2);
+    list-style: none; display: flex; align-items: center; gap: 6px;
+  }
+  details.response summary::-webkit-details-marker { display: none; }
+  details.response summary::before { content: "▸"; color: var(--accent); font-size: 10px; }
+  details.response[open] summary::before { content: "▾"; }
+  details.response pre { margin-top: 7px; max-height: 148px; }
+
+  .pagefoot {
+    grid-column: 2 / -1; grid-row: 3;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--line); background: var(--surface);
+    padding: 7px 20px; font: 11.5px/1.5 var(--mono); color: var(--ink-3);
+  }
+  .pagefoot .sep { color: var(--line-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    .skeleton__bar { animation: none; opacity: .7; }
+  }
+  @media (max-width: 1120px) {
+    .shell { grid-template-columns: 72px minmax(240px, 292px) minmax(0, 1fr); }
+    .speclist { grid-template-columns: 1fr; }
+  }
+  /* Narrow screens: the rail stays, the inspector stacks under the list. */
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 58px auto auto auto; }
+    .rail { grid-row: 2 / 6; }
+    .master { border-right: 0; border-bottom: 1px solid var(--line); }
+    .detail, .pagefoot { grid-column: 2; }
+    .detail { grid-row: auto; }
+    .pagefoot { grid-row: auto; }
+    .detail__head, .detail__body, .dock, .master__head { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#detail">Skip to the selected record</a>
+
+<div class="dirbar" role="note" aria-label="Design direction note">
+  <span class="dirbar__tag">Direction 03</span>
+  <b>Inspector split</b>
+  <span>Theme: both, follows the system with a manual switch · nav: icon rail</span>
+  <span class="dirbar__tradeoff">Tradeoff: the inspector costs a third of the width, so wide tables lose columns.</span>
+</div>
+
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.8 15 14H1L8 1.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.7" r=".95" fill="currentColor"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 3.1a1.6 1.6 0 0 0-1.5-1H3.6A1.6 1.6 0 0 0 2 3.7v5.5c0 .7.4 1.2 1 1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 16 16"><rect x="2.2" y="4.6" width="11.6" height="8.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V2.4M5.6 1.4h4.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="5.8" cy="8.4" r="1" fill="currentColor"/><circle cx="10.2" cy="8.4" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-person" viewBox="0 0 16 16"><circle cx="8" cy="5.2" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.7 2.6-4.2 5.2-4.2s4.6 1.5 5.2 4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-people" viewBox="0 0 16 16"><circle cx="5.8" cy="5.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.4" cy="6.4" r="1.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.8 13.4c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 16 16"><rect x="1.8" y="4.2" width="12.4" height="8.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.6 1.6 8 4.2l2.4-2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 8h11.6M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14c-1.8-1.7-2.7-3.7-2.7-6S6.2 3.7 8 2Z" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-building" viewBox="0 0 16 16"><path d="M2.6 14V3.4l5-1.8v12.4M7.6 14V6.2l5.8 1.6V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.6 5.6h1.2M4.6 8h1.2M4.6 10.4h1.2M9.6 9.6h1.2M9.6 12h1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 16 16"><path d="M8 4.1C6.6 3 4.4 2.6 2 2.8v9.6c2.4-.2 4.6.2 6 1.3 1.4-1.1 3.6-1.5 6-1.3V2.8c-2.4-.2-4.6.2-6 1.3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 4.1v9.6" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5.2" cy="10.8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7.2 8.8 13.4 2.6M11.4 4.6l1.6 1.6M9.6 6.4l1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.4 9.6A5.8 5.8 0 0 1 6.4 2.6a5.8 5.8 0 1 0 7 7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#detail">
+      <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+        <path d="M13 2.4 22.4 7.8v10.4L13 23.6 3.6 18.2V7.8L13 2.4Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <circle cx="13" cy="13" r="3.4" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span class="brand__name">Fake Gundam Wiki API</span>
+      <span class="brand__tagline">Maintainer workspace</span>
+    </a>
+    <div class="topbar__right">
+      <button class="btn theme-toggle" type="button" id="theme-toggle" aria-pressed="false">
+        <svg aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+        <span>Theme: <span class="label" id="theme-label">Light</span></span>
+      </button>
+      <span class="userchip"><span class="avatar" aria-hidden="true">AD</span><span>admin</span></span>
+      <a class="btn" href="#detail">Sign out</a>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Resources">
+    <div class="rail__group">
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-book"/></svg><span>Docs</span></a>
+      <a href="#detail" aria-current="page"><svg aria-hidden="true" focusable="false"><use href="#i-robot"/></svg><span>Suits</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-person"/></svg><span>People</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span>Series</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-globe"/></svg><span>Universes</span></a>
+    </div>
+    <div class="rail__group">
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-building"/></svg><span>Manufacturers</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-people"/></svg><span>Affiliations</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-key"/></svg><span>Auth</span></a>
+      <a href="#detail"><svg aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Settings</span></a>
+    </div>
+  </nav>
+
+  <section class="master" aria-label="Mobile suit records">
+    <div class="master__head">
+      <div class="master__title">
+        <h1>Mobile suits</h1>
+        <span id="list-count">10 of 34</span>
+      </div>
+      <div class="search">
+        <label class="visually-hidden" for="list-search">Filter mobile suits by name, unit type or series</label>
+        <svg aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <input id="list-search" type="search" placeholder="Filter by name or unit type">
+      </div>
+      <div class="segmented" role="group" aria-label="Filter by record state">
+        <button type="button" aria-pressed="true">All</button>
+        <button type="button" aria-pressed="false">Active</button>
+        <button type="button" aria-pressed="false">Retired</button>
+      </div>
+    </div>
+
+    <ul class="list" id="list">
+      <li>
+        <button class="item" type="button" aria-current="true">
+          <span class="item__name">RX-78-2 Gundam<span class="item__id">#1</span></span>
+          <span class="item__type">Prototype close quarters combat mobile suit</span>
+          <span class="item__meta"><span>Earth Federation</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MS-06S Zaku II Commander Type<span class="item__id">#2</span></span>
+          <span class="item__type">Custom commander mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MS-06 Zaku II<span class="item__id">#3</span></span>
+          <span class="item__type">Mass production mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MS-07B Gouf<span class="item__id">#4</span></span>
+          <span class="item__type">Ground combat mass production mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--retired"><span class="dot" aria-hidden="true"></span>Retired</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MS-09 Dom<span class="item__id">#5</span></span>
+          <span class="item__type">Ground combat mass production mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MSN-02 Zeong<span class="item__id">#6</span></span>
+          <span class="item__type">Prototype newtype mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MSM-07 Z'Gok<span class="item__id">#7</span></span>
+          <span class="item__type">Mass production amphibious mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li>
+        <button class="item" type="button">
+          <span class="item__name">MS-14A Gelgoog<span class="item__id">#8</span></span>
+          <span class="item__type">Mass production general purpose mobile suit</span>
+          <span class="item__meta"><span>Zeonic Company</span><span class="item__state item__state--active"><span class="dot" aria-hidden="true"></span>Active</span></span>
+        </button>
+      </li>
+      <li class="skeleton" aria-hidden="true">
+        <div class="skeleton__bar"></div>
+        <div class="skeleton__bar"></div>
+      </li>
+      <li class="skeleton" aria-hidden="true">
+        <div class="skeleton__bar"></div>
+        <div class="skeleton__bar"></div>
+      </li>
+    </ul>
+
+    <p class="loadingnote" role="status" id="loadingnote">
+      <span class="dot" aria-hidden="true" style="color:var(--accent)"></span>
+      Loading 2 more records from page 2…
+    </p>
+
+    <div class="master__foot">
+      <span>Page 1 of 4</span>
+      <button class="btn btn--sm" type="button">Next page</button>
+    </div>
+  </section>
+
+  <main class="detail" id="detail">
+    <div class="detail__head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="#detail">Mobile suits</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">RX-78-2 Gundam</span>
+      </nav>
+      <div class="titlebar">
+        <div>
+          <h2>RX-78-2 Gundam</h2>
+          <p class="titlebar__sub">Record #1 · Prototype close quarters combat mobile suit</p>
+        </div>
+        <div class="titlebar__actions">
+          <span class="badge badge--active"><span class="dot" aria-hidden="true"></span>Active</span>
+          <a class="btn btn--sm" href="#detail">Edit record</a>
+          <a class="btn btn--primary btn--sm" href="#detail">Retire</a>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Record sections">
+        <button role="tab" type="button" id="tab-overview" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
+        <button role="tab" type="button" id="tab-pilots" aria-selected="false" aria-controls="panel-pilots" tabindex="-1">
+          Pilots <span class="tabcount" aria-hidden="true">1</span><span class="visually-hidden">, 1 pilot</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="detail__body">
+      <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+        <h3 class="section-title">Record fields</h3>
+        <dl class="speclist">
+          <div>
+            <dt>Manufacturer</dt>
+            <dd>Earth Federation <span class="sub">/api/manufacturers/1</span></dd>
+          </div>
+          <div>
+            <dt>Series</dt>
+            <dd>Mobile Suit Gundam <span class="sub">/api/series/1</span></dd>
+          </div>
+          <div>
+            <dt>Universe</dt>
+            <dd>Universal Century <span class="sub">/api/universes/1</span></dd>
+          </div>
+          <div>
+            <dt>Pilots assigned</dt>
+            <dd>1 · Amuro Ray <span class="sub">Many-to-many link</span></dd>
+          </div>
+          <div>
+            <dt>First seen</dt>
+            <dd>18 September 0079 U.C.</dd>
+          </div>
+          <div>
+            <dt>Last seen</dt>
+            <dd>31 December 0079 U.C.</dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd>11 Feb 2024, 16:59 <span class="sub">by admin</span></dd>
+          </div>
+          <div>
+            <dt>Last modified</dt>
+            <dd>6 May 2024, 22:35 <span class="sub">by admin</span></dd>
+          </div>
+        </dl>
+
+        <div class="alert" role="alert" id="partial-alert">
+          <svg aria-hidden="true" focusable="false"><use href="#i-alert"/></svg>
+          <div class="alert__body" id="partial-body">
+            <strong>Pilot affiliations are incomplete.</strong>
+            The affiliations call failed, so Amuro Ray shows cached affiliations from 09:41. Saving this record is still safe.
+            <br>
+            <button class="btn btn--sm" type="button" id="partial-retry">Retry affiliations</button>
+          </div>
+        </div>
+
+        <div class="consequence">
+          <h4>Retire consequence</h4>
+          <p>
+            <strong>Retire</strong> sends <code>DELETE /api/mobile-suits/1</code> and flips <code>isActive</code> to false.
+            The record stays readable by id and keeps its pilot links; it leaves the default list and the docs sample counts.
+          </p>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-pilots" aria-labelledby="tab-pilots" tabindex="0" hidden>
+        <h3 class="section-title">Pilots</h3>
+        <div class="pilotrow">
+          <span class="avatar" aria-hidden="true">AR</span>
+          <div>
+            <div style="font-weight:600">Amuro Ray</div>
+            <div class="pilotrow__meta">Newtype · born 4 November 0063 U.C. · The White Devil</div>
+          </div>
+          <span class="pill">/api/characters/1</span>
+        </div>
+        <p style="margin-top:12px;font-size:12.5px;color:var(--ink-3)">
+          Assigning a pilot calls <code style="font-family:var(--mono)">PUT /api/mobile-suits/1</code> with the full pilot id list.
+          Removing a pilot retires the link, not the character.
+        </p>
+      </section>
+    </div>
+
+    <div class="dock">
+      <div class="dock__head">
+        <span class="dock__label">Endpoint</span>
+        <span class="endpoint"><span class="verb">GET</span>api/mobile-suits/1</span>
+        <button class="linkbtn" type="button" id="open-reference">Open in reference</button>
+      </div>
+      <div class="codewrap">
+        <pre><code id="request">fetch('/api/mobile-suits/1', {
+  method: 'GET',
+  headers: { 'Authorization': 'Bearer YOUR_TOKEN' }
+}).then(res =&gt; res.json())</code></pre>
+        <button class="btn" type="button" id="copy-request" aria-label="Copy the request example">
+          <svg aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy
+        </button>
+      </div>
+      <details class="response">
+        <summary>Sample response · 200 OK · 1 record</summary>
+        <pre><code>{
+  "mobileSuitId": 1,
+  "mobileSuitName": "RX-78-2 Gundam",
+  "mobileSuitUnitType": "Prototype Close Quarters Combat Mobile Suit",
+  "mobileSuitFirstSeen": "September 18, 0079 U.C.",
+  "mobileSuitLastSeen": "December 31, 0079 U.C.",
+  "manufacturer": { "manufacturerName": "Earth Federation" },
+  "serie": { "serieName": "Mobile Suit Gundam",
+             "universe": { "universeName": "Universal Century" } },
+  "pilots": [ { "characterName": "Amuro Ray" } ]
+}</code></pre>
+      </details>
+    </div>
+  </main>
+
+  <footer class="pagefoot">
+    <span>Demonstration data</span>
+    <span class="sep">|</span>
+    <span>Target: Bootstrap 5.3.9 · Bootstrap Icons 1.13.2</span>
+    <span class="sep">|</span>
+    <span>Theme: both (system + manual switch)</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    var live = document.createElement("p");
+    live.setAttribute("role", "status");
+    live.className = "visually-hidden";
+    document.body.appendChild(live);
+
+    // Theme: follows the system until the operator overrides it.
+    var root = document.documentElement;
+    var toggle = document.getElementById("theme-toggle");
+    var label = document.getElementById("theme-label");
+    var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+    function currentTheme() {
+      if (root.getAttribute("data-theme")) { return root.getAttribute("data-theme"); }
+      return darkQuery && darkQuery.matches ? "dark" : "light";
+    }
+    function paint() {
+      var theme = currentTheme();
+      toggle.setAttribute("aria-pressed", String(theme === "dark"));
+      label.textContent = theme === "dark" ? "Dark" : "Light";
+      toggle.setAttribute("aria-label", "Theme: " + theme + ". Switch to " + (theme === "dark" ? "light" : "dark") + ".");
+    }
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        paint();
+        live.textContent = "Theme switched to " + next + ".";
+      });
+      paint();
+    }
+
+    // Tabs with roving focus.
+    var tablist = document.querySelector('[role="tablist"]');
+    if (tablist) {
+      var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+      function select(tab) {
+        tabs.forEach(function (other) {
+          var selected = other === tab;
+          other.setAttribute("aria-selected", String(selected));
+          other.tabIndex = selected ? 0 : -1;
+          var panel = document.getElementById(other.getAttribute("aria-controls"));
+          if (panel) { panel.hidden = !selected; }
+        });
+      }
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () { select(tab); });
+        tab.addEventListener("keydown", function (event) {
+          var next = null;
+          if (event.key === "ArrowRight") { next = tabs[(index + 1) % tabs.length]; }
+          if (event.key === "ArrowLeft") { next = tabs[(index - 1 + tabs.length) % tabs.length]; }
+          if (event.key === "Home") { next = tabs[0]; }
+          if (event.key === "End") { next = tabs[tabs.length - 1]; }
+          if (next) { event.preventDefault(); select(next); next.focus(); }
+        });
+      });
+    }
+
+    // Master list selection: native buttons, aria-current marks the open record.
+    var list = document.getElementById("list");
+    if (list) {
+      list.addEventListener("click", function (event) {
+        var item = event.target.closest(".item");
+        if (!item) { return; }
+        Array.prototype.forEach.call(list.querySelectorAll(".item"), function (other) {
+          other.removeAttribute("aria-current");
+        });
+        item.setAttribute("aria-current", "true");
+        var name = item.querySelector(".item__name").firstChild.textContent.trim();
+        live.textContent = name + " selected. The inspector shows the full record.";
+      });
+    }
+
+    // Retry for the partial-data alert.
+    var retry = document.getElementById("partial-retry");
+    if (retry) {
+      retry.addEventListener("click", function () {
+        document.getElementById("partial-alert").hidden = true;
+        live.textContent = "Pilot affiliations reloaded. Amuro Ray is affiliated with Earth Federation Forces.";
+      });
+    }
+
+    // Copy affordance.
+    var copy = document.getElementById("copy-request");
+    if (copy) {
+      copy.addEventListener("click", function () {
+        var text = document.getElementById("request").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            live.textContent = "Request example copied to the clipboard.";
+          }, function () {
+            live.textContent = "Copy failed. Select the snippet and copy it manually.";
+          });
+        } else {
+          live.textContent = "Copy is unavailable in this browser. Select the snippet and copy it manually.";
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

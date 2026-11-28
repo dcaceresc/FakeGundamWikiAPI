@@ -1,0 +1,28 @@
+{
+  "title": "Fake Gundam Wiki API — documentation and maintainer UI",
+  "brief": "Three UI directions for the portfolio demo of FakeGundamWikiAPI: a documentation site plus a maintainer area over universes, series, mobile suits, characters, manufacturers, affiliations, roles and users. Responsive artboards target Bootstrap 5.3.9 and Bootstrap Icons 1.13.2; each shows the navigation pattern, real domain rows, a loading/empty/error state and a record or endpoint detail affordance. Direction 01 is dark only, Direction 02 is light only, Direction 03 follows the operating system theme with a manual switch.",
+  "feature": "odd/tasks/ui-modernisation.md",
+  "artboards": [
+    {
+      "file": "01-hangar-console.html",
+      "title": "Hangar console",
+      "tradeoff": "Dark only, persistent text rail and a dense table with an inline record inspector: fastest scanning for maintainers, denser and less inviting for a first-time visitor.",
+      "width": 1440,
+      "height": 1200
+    },
+    {
+      "file": "02-catalog-boards.html",
+      "title": "Catalog boards",
+      "tradeoff": "Light only, editorial masthead and resource cards with live search: strong identity and readable reference cards, but cards spend space, so fewer rows fit and column comparison is slower than a table.",
+      "width": 1440,
+      "height": 1500
+    },
+    {
+      "file": "03-inspector-split.html",
+      "title": "Inspector split",
+      "tradeoff": "Both themes, icon rail and master-detail split: keeps the list and the open record in view together, but the inspector costs a third of the width, so wide tables lose columns.",
+      "width": 1440,
+      "height": 1040
+    }
+  ]
+}
