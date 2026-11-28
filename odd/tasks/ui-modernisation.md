@@ -83,3 +83,16 @@ User correction: the dropdown was not what they wanted. The rail must show only 
 ### Tasks
 - T6.1 [S21,S22] Replace the floating Docs menu with inline collapsible groups for Docs and Administration. Route: delegated writer. Status: in progress. Commit: pending.
 - L23: T6.1 done: the floating menu is gone (0 references) and the rail now has two inline collapsible groups, "Docs" and "Administration", each a button with `aria-expanded` whose children render in normal flow directly beneath it. The groups auto-open when the current page belongs to them, mark the current page, work with keyboard, and degrade to visible links without JavaScript. The eight duplicated resource anchors that lived at rail level were removed because they are now the Docs children. Verified at 1440/820 in both themes: children sit 2 px under the trigger inside the rail, 0 fixed-positioned nodes, no overflow, AA contrast, suite 16/16.
+
+## T7 — Cierre de avisos acumulados
+User request: remove the repetitive Docs button from the home page and review every unresolved advisory.
+- S23: `Views/Home/Index.cshtml` no longer offers a Docs action, because the rail already exposes documentation.
+- S24: The listing search matches only the data columns it promises (name, value/result, state), not action labels.
+- S25: Filter status and empty-state wording use the noun the page actually uses, consistently before and after filtering.
+- S26: The `.maint-empty--filter` rule applies the emphasis it declares.
+- S27: The search scaffold lives in one shared partial instead of five copies.
+- S28: The seed logs only what it did, and a user that already exists but lacks the Administrator role gets it assigned on the next start.
+- Deferred with reasons: nested projection duplication in `MobileSuitResponseMapping` and shape coverage for the other modules; both need their own unit and touch reviewed mapping code.
+
+### Tasks
+- T7.1 [S23-S28] Apply the six fixes with a test for the role-assignment path. Route: delegated writer. Status: in progress. Commit: pending.
