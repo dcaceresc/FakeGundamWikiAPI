@@ -60,3 +60,15 @@ User instruction: "solo actualiza carter" (BuscaTuGunpla also uses Carter, so no
 - L14: The tracked `FakeGundamWikiAPI.db` gained an `__EFMigrationsLock` table because EF Core 10 creates it when the app runs against the repository database; data and migration history are identical. Left out of this commit; awaiting the user's decision to restore it from HEAD or keep it.
 - L15: The user chose to restore the tracked database from HEAD; `FakeGundamWikiAPI.db` matches HEAD again (sha 7d54ce5b) and the worktree is clean.
 - L16: Carter candidate review closed approved (review-101c2a5160dc6032, authority burned), no findings. Also diagnosed the local HTTPS issue: the running instance exported `ASPNETCORE_URLS=http://localhost:5062`, which overrides the launch profile's applicationUrl; the flag is `--launch-profile`, and the dev certificate exists but is untrusted.
+
+## T6 — Render deployment readiness
+User request: "quiero que recibes lo necesasario que pide onrender para publicar". Verified Render facts: the service must bind 0.0.0.0 on the port in `PORT` (default 10000); TLS terminates at Render's proxy; `.dockerignore` and the repo root build context are honored; health checks default to a TCP probe but accept an HTTP path; Free web services cannot attach a persistent disk and lose local files on redeploy, restart or idle spin-down.
+- S13: The container honors `PORT`, defaults to 10000 and binds 0.0.0.0, so a deploy starts without port detection guesswork.
+- S14: A `render.yaml` Blueprint declares the Docker web service, the health check path and the configuration variables, with secrets marked `sync: false`.
+- S15: `/health` answers 200 without authentication, so the HTTP health check reflects application readiness, not a login page.
+- S16: Forwarded proxy headers are honored so `UseHttpsRedirection`/`UseHsts` do not fight Render's TLS termination.
+- S17: A deployment note documents the required variables, the Free-tier data caveat and the paid disk path for SQLite.
+
+### Tasks
+- T6.1 [S13-S16] Implement port binding, health endpoint, forwarded headers and the Blueprint. Route: delegated writer. Status: in progress. Commit: pending.
+- T6.2 [S17] Document the deployment steps and caveats. Route: inline. Status: pending. Commit: pending.
