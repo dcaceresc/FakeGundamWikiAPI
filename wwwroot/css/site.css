@@ -483,105 +483,130 @@ a {
   font-weight: 650;
 }
 
-/* Docs disclosure ---------------------------------------------------------
+/* Rail groups -------------------------------------------------------------
 
-   "Docs" stays a plain link, so the rail keeps navigating without JavaScript.
-   The chevron under it opens the list of documentation pages; the list is
-   position: fixed because the rail is its own scroll container and would clip
-   an absolutely positioned panel. The script places it next to the entry.
+   "Docs" and "Administration" are inline disclosures: the trigger row is a
+   real button carrying aria-expanded and aria-controls, and its child list
+   renders in normal flow directly beneath it. Because the list lives inside
+   the rail's own scroll container instead of a fixed-positioned panel, the
+   rail simply scrolls and nothing floats over the page.
    -------------------------------------------------------------------------- */
 
-.rail-docs {
+.rail-disclosure {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.rail-docs__toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 24px;
-  margin-bottom: 2px;
-  padding: 0;
+.rail-toggle {
+  position: relative;
+  width: 100%;
   border: 0;
-  border-radius: var(--gw-radius-sm);
   background: transparent;
-  color: var(--gw-ink-3);
+  font-family: inherit;
   cursor: pointer;
 }
 
-.rail-docs__toggle i {
-  font-size: 11px;
+.rail-toggle__chevron {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  color: var(--gw-ink-3);
+  font-size: 9px;
   line-height: 1;
   transition: transform 0.12s ease;
 }
 
-.rail-docs__toggle:hover {
+/* "Administration" is longer than the narrow rail: let the label wrap inside
+   the trigger instead of spilling over the rail edges. */
+.rail-toggle > span {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.rail-toggle:hover .rail-toggle__chevron {
+  color: var(--gw-ink);
+}
+
+.rail-toggle[aria-expanded="true"] {
   background: var(--gw-hover);
   color: var(--gw-ink);
 }
 
-.rail-docs__toggle[aria-expanded="true"] {
-  background: var(--gw-accent-soft);
+.rail-toggle[aria-expanded="true"] .rail-toggle__chevron {
   color: var(--gw-accent);
-}
-
-.rail-docs__toggle[aria-expanded="true"] i {
   transform: rotate(180deg);
 }
 
-.rail-menu {
-  position: fixed;
-  top: var(--gw-topbar-height);
-  left: calc(var(--gw-rail-width) + 8px);
-  z-index: 1051;
-  min-width: 216px;
-  max-height: min(70vh, 420px);
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  border: 1px solid var(--gw-line);
-  border-radius: var(--gw-radius-sm);
-  background: var(--gw-surface);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
-  list-style: none;
-}
-
-.rail-menu[hidden] {
+/* Only the no-JavaScript fallback in the header reveals this caption. */
+.rail-group__caption {
   display: none;
 }
 
-.rail-menu__link {
+.rail-children {
   display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-2);
+  list-style: none;
+}
+
+.rail-children[hidden] {
+  display: none;
+}
+
+.rail-child {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 2px;
   border-radius: 4px;
-  color: var(--gw-ink);
-  font-size: var(--gw-text-sm);
+  color: var(--gw-ink-2);
+  font-size: 10px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  text-align: center;
   text-decoration: none;
 }
 
-.rail-menu__link i {
+.rail-child i {
+  color: var(--gw-ink-3);
   font-size: 14px;
   line-height: 1;
-  color: var(--gw-ink-3);
 }
 
-.rail-menu__link:hover {
+.rail-child:hover {
   background: var(--gw-hover);
   color: var(--gw-ink);
 }
 
-.rail-menu__link[aria-current="page"] {
+.rail-child:hover i {
+  color: var(--gw-ink);
+}
+
+.rail-child[aria-current="page"] {
   background: var(--gw-accent-soft);
   color: var(--gw-accent);
   font-weight: 650;
 }
 
-.rail-menu__link[aria-current="page"] i {
+.rail-child[aria-current="page"] i {
   color: var(--gw-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-toggle__chevron {
+    transition: none;
+  }
 }
 
 /* Content ----------------------------------------------------------------- */
@@ -737,17 +762,10 @@ a {
     padding: 6px 4px;
   }
 
-  /* The rail runs horizontally here, so the Docs chevron sits beside the
-     entry instead of under it and the strip keeps one row height. */
-  .rail-docs {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .rail-docs__toggle {
-    width: 22px;
-    min-height: 0;
-    margin: 0 0 0 2px;
+  /* The rail runs horizontally here; an open group stacks its children under
+     the trigger and the strip grows instead of clipping them. */
+  .rail-children {
+    min-width: 76px;
   }
 
   .app-body {

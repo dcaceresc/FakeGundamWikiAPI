@@ -335,83 +335,50 @@ function modalOpen(route, titulo, size, xclose, scroll) {
 })()
 
 /*!
- * Rail documentation menu: the chevron under "Docs" is a disclosure.
+ * Rail groups: "Docs" and "Administration" are inline disclosures.
  *
- * The "Docs" link and the resource entries next to it stay plain anchors, so
- * the rail navigates without this script; the menu itself is server rendered
- * and hidden, and this script only opens, positions and closes it. It escapes
- * the rail's scroll container by being fixed-positioned, so it is measured and
- * placed when it opens and closes on Escape, outside clicks, scroll and resize.
+ * Each trigger is a server-rendered button carrying aria-expanded and
+ * aria-controls, and its child list sits in normal flow directly beneath it,
+ * so the rail scrolls it into view instead of floating a panel over the page.
+ * The markup already opens the group whose page is current, so this script
+ * only toggles a group and lets Escape close it again.
  */
 ;(() => {
     'use strict'
 
-    const setup = () => {
-        const toggle = document.querySelector('[data-rail-docs-toggle]')
-        if (!toggle) {
+    const setupGroup = toggle => {
+        const children = document.getElementById(toggle.getAttribute('aria-controls') || '')
+        if (!children) {
             return
-        }
-
-        const menu = document.getElementById(toggle.getAttribute('aria-controls') || '')
-        if (!menu) {
-            return
-        }
-
-        const edge = 12
-
-        const place = () => {
-            const rail = toggle.closest('.app-rail')
-            const stacked = rail ? window.getComputedStyle(rail).flexDirection !== 'row' : true
-            const rect = toggle.getBoundingClientRect()
-            const top = stacked ? rect.top : rect.bottom + 6
-            const left = stacked ? rect.right + 8 : rect.left
-
-            menu.style.top = `${Math.max(edge, Math.min(top, window.innerHeight - menu.offsetHeight - edge))}px`
-            menu.style.left = `${Math.max(edge, Math.min(left, window.innerWidth - menu.offsetWidth - edge))}px`
         }
 
         const setOpen = open => {
             toggle.setAttribute('aria-expanded', String(open))
-            menu.hidden = !open
-            if (open) {
-                place()
-            }
+            children.hidden = !open
         }
 
-        toggle.addEventListener('click', () => setOpen(menu.hidden))
+        // Enter and Space fire the native button click, so no key handling for
+        // the toggle itself; Escape closes the group and keeps focus on it.
+        toggle.addEventListener('click', () => setOpen(children.hidden))
 
-        menu.addEventListener('click', event => {
-            if (event.target instanceof Element && event.target.closest('a')) {
+        toggle.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !children.hidden) {
+                event.preventDefault()
                 setOpen(false)
             }
         })
 
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && !menu.hidden) {
+        children.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !children.hidden) {
                 event.preventDefault()
                 setOpen(false)
                 toggle.focus()
             }
         })
+    }
 
-        document.addEventListener('click', event => {
-            if (menu.hidden || !(event.target instanceof Element)) {
-                return
-            }
-            if (toggle.contains(event.target) || menu.contains(event.target)) {
-                return
-            }
-            setOpen(false)
-        })
-
-        const close = () => {
-            if (!menu.hidden) {
-                setOpen(false)
-            }
-        }
-
-        window.addEventListener('resize', close)
-        document.addEventListener('scroll', close, true)
+    const setup = () => {
+        document.querySelectorAll('[data-rail-toggle]').forEach(setupGroup)
     }
 
     if (document.readyState === 'loading') {

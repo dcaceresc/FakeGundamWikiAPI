@@ -82,3 +82,4 @@ User correction: the dropdown was not what they wanted. The rail must show only 
 
 ### Tasks
 - T6.1 [S21,S22] Replace the floating Docs menu with inline collapsible groups for Docs and Administration. Route: delegated writer. Status: in progress. Commit: pending.
+- L23: T6.1 done: the floating menu is gone (0 references) and the rail now has two inline collapsible groups, "Docs" and "Administration", each a button with `aria-expanded` whose children render in normal flow directly beneath it. The groups auto-open when the current page belongs to them, mark the current page, work with keyboard, and degrade to visible links without JavaScript. The eight duplicated resource anchors that lived at rail level were removed because they are now the Docs children. Verified at 1440/820 in both themes: children sit 2 px under the trigger inside the rail, 0 fixed-positioned nodes, no overflow, AA contrast, suite 16/16.
