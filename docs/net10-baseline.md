@@ -28,7 +28,7 @@ El arranque aplica las migraciones y luego siembra el rol `Administrator`, la co
 
 | Entorno | Cuenta sembrada |
 |---|---|
-| `Development` | `admin` / `admin123` (credenciales de demostración documentadas; solo para la base local) |
+| `Development` | `admin` / `admin123` (credenciales de demostración documentadas; solo para la base local, salvo que se defina `Seed:AdminPassword`, que tiene prioridad) |
 | Cualquier otro, con `Seed:AdminPassword` | `Seed:AdminUserName` (por defecto `admin`) con la contraseña configurada |
 | Cualquier otro, sin `Seed:AdminPassword` | Ninguna cuenta; tampoco se reutiliza la credencial de demostración |
 
