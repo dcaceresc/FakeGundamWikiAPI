@@ -1,5 +1,8 @@
 services:
   web:
     image: "mslykan/fakegundamwikiapi"
+    # The container listens on the PORT variable with 10000 as default; keep both sides aligned.
+    environment:
+      - "PORT=10000"
     ports:
-      - "3000:8080"
+      - "3000:10000"

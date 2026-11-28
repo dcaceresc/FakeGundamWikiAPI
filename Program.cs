@@ -1,6 +1,7 @@
 using FakeGundamWikiAPI.Data.Configuration;
 using FakeGundamWikiAPI.Data.Interceptor;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -15,6 +16,16 @@ builder.Services.AddControllersWithViews(); // MVC
 builder.Services.AddControllers();        // API
 builder.Services.AddCarter();
 builder.Services.AddHttpContextAccessor();
+
+// The reverse proxy (Render and other container hosts) terminates TLS and forwards plain HTTP.
+// The proxy address is not known in advance, so the documented container configuration clears
+// the trusted networks and proxies; only accept this when the app is reachable solely via it.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options => options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
@@ -100,6 +111,8 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
+// Must run before anything that inspects the scheme, such as HSTS and HTTPS redirection.
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -114,6 +127,9 @@ await app.InitialiseConfigurationAsync();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
+
+// Unauthenticated liveness probe for the hosting platform's HTTP health check.
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

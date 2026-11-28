@@ -1,0 +1,43 @@
+# Render Blueprint for the FakeGundamWikiAPI Docker web service.
+# Deploy with "New > Blueprint" and point Render at this repository: the repository root is
+# the build context, so the existing .dockerignore applies and the Dockerfile is built as-is.
+# TLS terminates at Render's proxy; the container receives plain HTTP on the PORT Render sets
+# (10000 by default) and Program.cs honors the X-Forwarded-For/X-Forwarded-Proto headers.
+services:
+  - type: web
+    name: fakegundamwikiapi
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Returns 200 without authentication; see the /health endpoint in Program.cs.
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Issuer and audience are validated by the application itself, so any stable pair works
+      # for the tokens it issues. Keep them unchanged once clients consume the tokens.
+      - key: Jwt__Issuer
+        value: FakeGundamWikiAPI
+      - key: Jwt__Audience
+        value: FakeGundamWikiAPI
+      # Minutes, as understood by AuthenticationService.
+      - key: Jwt__ExpirationTime
+        value: "60"
+      # Never committed: Render prompts for the signing key and stores it as a secret.
+      - key: Jwt__Key
+        sync: false
+
+    # Persistent SQLite storage — PAID PLANS ONLY.
+    # Free instances cannot attach a disk, and their local files are lost on every redeploy,
+    # restart and idle spin-down: there the database is recreated and migrated on each cold
+    # start, which is fine for a demo and destructive for real content. To keep the data on a
+    # paid instance, uncomment the block below and add the connection string to envVars:
+    #
+    # disk:
+    #   name: fakegundamwikiapi-data
+    #   mountPath: /data
+    #   sizeGB: 1
+    #
+    # and append this entry to the envVars list above:
+    #
+    #   - key: ConnectionStrings__FakeGundamWikiAPI
+    #     value: Data Source=/data/FakeGundamWikiAPI.db
