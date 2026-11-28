@@ -52,3 +52,11 @@ User feedback (verbatim intent): the landing page still uses the old design; the
 - T3.1 [S9-S14] Implement the six refinements, keeping routes, forms and server behaviour untouched. Route: delegated writer. Status: in progress. Commit: pending.
 - L17: T3.1 done: home rebuilt on the shell vocabulary with its content checked against the old page (42/42 endpoint rows, same links and handler); `.doc-page` max width removed with the reading measure moved to prose and code; `/Docs` renders the Auth documentation with the resource grid removed; the offcanvas toggle and admin link render only for non-administrators; the five listings gained a labelled search with a live count and a no-match panel; GitHub sits immediately left of the theme switch and logout moved into a chip-opened disclosure with Escape and outside-click handling. Verified in a headless browser over 1440/820 in both modes with no console errors, no overflow, AA contrast and reduced motion; suite 13/13.
 - L18: Checked the writer's two doubts. `GET /admin` answers 200 and the anonymous top-bar link is a literal `href="/admin"`, so there is no 405. The fresh-database seed is genuinely broken: it creates 1 user, 1 role and 0 role assignments, and the stored password is not hashed, so the seeded administrator cannot sign in on a brand-new database — which is every cold start on the Free Render instance. Tracked as T4.
+
+## T4 — Sembrado inicial del administrador
+Confirmed defect: a brand-new database seeds 1 user, 1 role and 0 role assignments, and stores the password without hashing, so the seeded administrator cannot sign in anywhere the database is recreated (every cold start on the Free Render instance).
+- S15: The seeded administrator stores a hashed password and holds the Administrator role, so a fresh database can authenticate through both the API and the MVC form.
+- S16: The demo credentials are not seeded in Production unless the deployment explicitly provides them through configuration, so a public instance does not ship a known password.
+
+### Tasks
+- T4.1 [S15,S16] Fix the seed and gate it by environment/configuration with tests for both paths. Route: delegated writer. Status: in progress. Commit: pending.
