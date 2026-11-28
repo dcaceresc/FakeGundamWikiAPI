@@ -38,3 +38,15 @@ Scope: improve the portfolio-facing UI of FakeGundamWikiAPI (documentation site 
 - L14: Native review could not fit the whole branch: `lens_context_budget_exceeded` before any authority existed, first with the vendored `wwwroot/lib` assets in range and again without them. Per the provider continuation, the branch history was regrouped into reviewable units (assets, shell, docs, admin, notes) keeping the final tree byte-identical (verified with `git diff`), and each unit was then assessed on its own.
 - L15: Outcomes: assets commit not reviewed (restored third-party files only); shell commit medium, `reviewDue: false`; admin/security commit reviewed and **approved** (review-e6f9932a3e34af47, authority burned) with one advisory about a contradictory Roles note, now fixed; docs and notes commits pending assessment. A backup ref `backup/ui-before-split` keeps the pre-split history.
 - L16: Review advisory on the Roles note was a consequence of imprecise log wording: the MVC area has no rename/toggle, but the API module does implement them, so the view text is accurate. The log line above is corrected instead of the view.
+
+## T3 — Refinamiento de navegación y contenido
+User feedback (verbatim intent): the landing page still uses the old design; the docs page has a max width with nothing on its right; the docs page lists every section below the intro, which makes no sense — entering docs should show Auth while the left sidebar keeps the resource dropdown; when signed in as admin the offcanvas and the admin link are redundant because the rail already links them; the admin tables need a search box; the GitHub link and logout belong in the top bar, GitHub to the left of the theme button and logout inside a dropdown opened from the admin user chip.
+- S9: `Views/Home/Index.cshtml` uses the same shell vocabulary (tokens, typography, sections) as the migrated pages.
+- S10: The documentation content area uses the full available width; no artificial max width with an empty right column.
+- S11: `/Docs` renders the Auth documentation directly, with no resource grid below it; the rail keeps the resource navigation.
+- S12: An authenticated administrator sees no offcanvas toggle and no separate admin link in the top bar.
+- S13: The five maintainer/security listings have a search control that filters rows, announces the result count and reports when nothing matches.
+- S14: The top bar keeps the GitHub link immediately left of the theme switch, and logout moves into a dropdown opened from the user chip.
+
+### Tasks
+- T3.1 [S9-S14] Implement the six refinements, keeping routes, forms and server behaviour untouched. Route: delegated writer. Status: in progress. Commit: pending.
