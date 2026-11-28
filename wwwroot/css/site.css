@@ -483,6 +483,132 @@ a {
   font-weight: 650;
 }
 
+/* Rail groups -------------------------------------------------------------
+
+   "Docs" and "Administration" are inline disclosures: the trigger row is a
+   real button carrying aria-expanded and aria-controls, and its child list
+   renders in normal flow directly beneath it. Because the list lives inside
+   the rail's own scroll container instead of a fixed-positioned panel, the
+   rail simply scrolls and nothing floats over the page.
+   -------------------------------------------------------------------------- */
+
+.rail-disclosure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rail-toggle {
+  position: relative;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.rail-toggle__chevron {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  color: var(--gw-ink-3);
+  font-size: 9px;
+  line-height: 1;
+  transition: transform 0.12s ease;
+}
+
+/* "Administration" is longer than the narrow rail: let the label wrap inside
+   the trigger instead of spilling over the rail edges. */
+.rail-toggle > span {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.rail-toggle:hover .rail-toggle__chevron {
+  color: var(--gw-ink);
+}
+
+.rail-toggle[aria-expanded="true"] {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.rail-toggle[aria-expanded="true"] .rail-toggle__chevron {
+  color: var(--gw-accent);
+  transform: rotate(180deg);
+}
+
+/* Only the no-JavaScript fallback in the header reveals this caption. */
+.rail-group__caption {
+  display: none;
+}
+
+.rail-children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-2);
+  list-style: none;
+}
+
+.rail-children[hidden] {
+  display: none;
+}
+
+.rail-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 2px;
+  border-radius: 4px;
+  color: var(--gw-ink-2);
+  font-size: 10px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  text-align: center;
+  text-decoration: none;
+}
+
+.rail-child i {
+  color: var(--gw-ink-3);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.rail-child:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.rail-child:hover i {
+  color: var(--gw-ink);
+}
+
+.rail-child[aria-current="page"] {
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+  font-weight: 650;
+}
+
+.rail-child[aria-current="page"] i {
+  color: var(--gw-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-toggle__chevron {
+    transition: none;
+  }
+}
+
 /* Content ----------------------------------------------------------------- */
 
 .app-body {
@@ -549,52 +675,6 @@ a {
 #modal .modal-title {
   font-size: var(--gw-text-md);
   font-weight: 660;
-}
-
-/* Administrator drawer ---------------------------------------------------- */
-
-.admin-drawer {
-  --bs-offcanvas-width: min(380px, 92vw);
-  background: var(--gw-surface);
-  color: var(--gw-ink);
-}
-
-.admin-drawer .offcanvas-header {
-  border-bottom: 1px solid var(--gw-line);
-}
-
-.admin-drawer .offcanvas-title {
-  font-size: var(--gw-text-md);
-  font-weight: 660;
-}
-
-.admin-drawer h2 {
-  color: var(--gw-ink-3);
-  font: 600 var(--gw-text-2xs)/1 var(--gw-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.admin-drawer .list-group {
-  --bs-list-group-bg: var(--gw-surface-2);
-  --bs-list-group-border-color: var(--gw-line);
-  --bs-list-group-color: var(--gw-ink);
-  --bs-list-group-action-hover-bg: var(--gw-hover);
-  --bs-list-group-action-hover-color: var(--gw-ink);
-}
-
-.admin-drawer .list-group-item {
-  padding: 0;
-}
-
-.admin-drawer .list-group-item .nav-link {
-  padding: 10px 12px;
-  color: var(--gw-ink);
-  font-size: var(--gw-text-sm);
-}
-
-.admin-drawer .list-group-item .nav-link:hover {
-  color: var(--gw-accent);
 }
 
 /* Responsive shell -------------------------------------------------------- */
@@ -680,6 +760,12 @@ a {
   .rail-link {
     min-width: 54px;
     padding: 6px 4px;
+  }
+
+  /* The rail runs horizontally here; an open group stacks its children under
+     the trigger and the strip grows instead of clipping them. */
+  .rail-children {
+    min-width: 76px;
   }
 
   .app-body {
@@ -798,32 +884,82 @@ a {
   text-transform: uppercase;
 }
 
-/* Dense list of operations. */
-.doc-ops {
+/* Operations as tabs: the reader sees one operation at a time, scans the verb
+   and the path on every tab, and moves between them with the arrow keys. */
+.doc-tabs {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  min-width: 0;
 }
 
-.doc-op {
-  padding: 12px 14px 14px;
-  border: 1px solid var(--gw-line);
-  border-radius: var(--gw-radius);
-  background: var(--gw-surface);
-}
-
-.doc-op__head {
+.doc-tablist {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 10px;
+  align-items: flex-end;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--gw-line);
 }
 
-.doc-op h2.doc-op__title {
-  margin: 0;
+.doc-tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: -1px;
+  padding: 7px 10px 8px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--gw-ink-2);
+  font: 600 var(--gw-text-sm)/1.15 var(--gw-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.doc-tab:hover {
+  background: var(--gw-hover);
+  color: var(--gw-ink);
+}
+
+.doc-tab[aria-selected="true"] {
+  border-bottom-color: var(--gw-accent);
+  color: var(--gw-ink);
+}
+
+.doc-tab__verb {
+  padding: 2px 5px;
+  border: 1px solid var(--gw-line-2);
+  border-radius: 3px;
+  background: var(--gw-surface-2);
+  color: var(--gw-ink-2);
+  font: 700 var(--gw-text-2xs)/1 var(--gw-mono);
+  letter-spacing: 0.06em;
+}
+
+.doc-tab[aria-selected="true"] .doc-tab__verb {
+  border-color: var(--gw-accent);
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+}
+
+.doc-tab__path {
+  color: var(--gw-ink-2);
+  font: var(--gw-text-xs)/1.4 var(--gw-mono);
+  overflow-wrap: anywhere;
+}
+
+.doc-tab[aria-selected="true"] .doc-tab__path {
+  color: var(--gw-ink);
+}
+
+.doc-tabpanel {
+  min-width: 0;
+  padding: 14px 0 0;
+}
+
+.doc-tabpanel h3.doc-op__title {
+  margin: 0 0 10px;
   font-size: var(--gw-text-md);
   font-weight: 650;
   line-height: var(--gw-leading-tight);
@@ -1006,8 +1142,8 @@ a {
     padding: 13px 14px;
   }
 
-  .doc-op {
-    padding: 11px 11px 13px;
+  .doc-tab {
+    padding: 6px 8px 7px;
   }
 
   .doc-code__pre {
@@ -1037,7 +1173,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 1180px;
+  min-width: 0;
 }
 
 .maint-header {
@@ -1417,7 +1553,13 @@ a {
   font: 600 var(--gw-text-xs)/1.5 var(--gw-sans);
 }
 
-/* Forms: the modal fragments and the standalone login card share this chrome. */
+/* Forms: the modal fragments and the standalone login card share this chrome.
+   Input rows keep a reading measure of their own; the page keeps none, so a
+   record table can use the whole content width inside its scroll container. */
+.maint-form {
+  max-width: 64rem;
+}
+
 .maint-form .form-label {
   margin-bottom: 4px;
   color: var(--gw-ink-2);
@@ -1662,9 +1804,11 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* The filtered state keeps the empty panel's dashed outline but emphasises its left edge:
+   the shorthand comes first, so the longhand below is the one that wins. */
 .maint-empty--filter {
-  border-left-color: var(--gw-line-2);
   border-color: var(--gw-line);
+  border-left-color: var(--gw-line-2);
   background: var(--gw-surface-2);
 }
 

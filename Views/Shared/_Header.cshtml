@@ -18,6 +18,14 @@
         ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
         ?? string.Empty;
     var initial = userName.Length > 0 ? userName[..1].ToUpperInvariant() : "?";
+
+    // A group renders open when the page being served belongs to it, so the
+    // current entry is visible without a click and without the script.
+    var docsGroupOpen = currentArea.Length == 0
+        && string.Equals(currentController, "Docs", StringComparison.OrdinalIgnoreCase);
+    var administrationGroupOpen = isAdministrator
+        && (string.Equals(currentArea, "Maintainer", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(currentArea, "Security", StringComparison.OrdinalIgnoreCase));
 }
 
 <header class="app-topbar">
@@ -40,10 +48,6 @@
                 <i class="bi bi-shield-lock" aria-hidden="true"></i>
                 <span class="topbar-link__text">Admin</span>
             </a>
-            <button class="topbar-link" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
-                <i class="bi bi-list" aria-hidden="true"></i>
-                <span class="topbar-link__text">Areas</span>
-            </button>
         }
         <a class="topbar-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank" rel="noopener">
             <i class="bi bi-github" aria-hidden="true"></i>
@@ -92,104 +96,134 @@
         <a class="rail-link" asp-controller="Home" asp-action="Index" aria-current="@Current("", "Home", "Index")">
             <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
         </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
-            <i class="bi bi-journal-text" aria-hidden="true"></i><span>Docs</span>
-        </a>
-    </div>
-
-    <div class="rail-group">
-        <a class="rail-link" asp-controller="Docs" asp-action="MobileSuits" aria-current="@Current("", "Docs", "MobileSuits")">
-            <i class="bi bi-robot" aria-hidden="true"></i><span>Suits</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Characters" aria-current="@Current("", "Docs", "Characters")">
-            <i class="bi bi-person" aria-hidden="true"></i><span>People</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Series" aria-current="@Current("", "Docs", "Series")">
-            <i class="bi bi-tv" aria-hidden="true"></i><span>Series</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Universes" aria-current="@Current("", "Docs", "Universes")">
-            <i class="bi bi-globe2" aria-hidden="true"></i><span>Universes</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Manufacturers" aria-current="@Current("", "Docs", "Manufacturers")">
-            <i class="bi bi-building-gear" aria-hidden="true"></i><span>Builders</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Affiliations" aria-current="@Current("", "Docs", "Affiliations")">
-            <i class="bi bi-people" aria-hidden="true"></i><span>Affiliations</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Roles" aria-current="@Current("", "Docs", "Roles")">
-            <i class="bi bi-person-fill-gear" aria-hidden="true"></i><span>Roles</span>
-        </a>
-        <a class="rail-link" asp-controller="Docs" asp-action="Users" aria-current="@Current("", "Docs", "Users")">
-            <i class="bi bi-person-badge" aria-hidden="true"></i><span>Users</span>
-        </a>
+        @* Docs is an inline disclosure: one trigger row whose child list renders
+           in normal flow directly beneath it, inside the rail's own scroll
+           container, so nothing floats over the page. *@
+        <div class="rail-disclosure">
+            <button class="rail-link rail-toggle" type="button" data-rail-toggle
+                    aria-controls="railDocsChildren" aria-expanded="@(docsGroupOpen ? "true" : "false")">
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                <span>Docs</span>
+                <i class="bi bi-chevron-down rail-toggle__chevron" aria-hidden="true"></i>
+            </button>
+            @* Fallback group label: while the script runs, the button above
+               carries the name and this caption stays hidden; without it the
+               button is hidden instead and the caption labels the children the
+               <noscript> block below reveals. *@
+            <span class="rail-group__caption">Docs</span>
+            <ul class="rail-children" id="railDocsChildren" aria-label="Documentation"
+                hidden="@(docsGroupOpen ? null : "hidden")">
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Index" aria-current="@Current("", "Docs", "Index")">
+                        <i class="bi bi-person-check" aria-hidden="true"></i><span>Auth</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="MobileSuits" aria-current="@Current("", "Docs", "MobileSuits")">
+                        <i class="bi bi-robot" aria-hidden="true"></i><span>Mobile suits</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Characters" aria-current="@Current("", "Docs", "Characters")">
+                        <i class="bi bi-person" aria-hidden="true"></i><span>Characters</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Series" aria-current="@Current("", "Docs", "Series")">
+                        <i class="bi bi-tv" aria-hidden="true"></i><span>Series</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Universes" aria-current="@Current("", "Docs", "Universes")">
+                        <i class="bi bi-globe2" aria-hidden="true"></i><span>Universes</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Manufacturers" aria-current="@Current("", "Docs", "Manufacturers")">
+                        <i class="bi bi-building-gear" aria-hidden="true"></i><span>Manufacturers</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Affiliations" aria-current="@Current("", "Docs", "Affiliations")">
+                        <i class="bi bi-people" aria-hidden="true"></i><span>Affiliations</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Roles" aria-current="@Current("", "Docs", "Roles")">
+                        <i class="bi bi-person-fill-gear" aria-hidden="true"></i><span>Roles</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="rail-child" asp-controller="Docs" asp-action="Users" aria-current="@Current("", "Docs", "Users")">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i><span>Users</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
     </div>
 
     @if (isAdministrator)
     {
+        @* Administration carries the maintainer and security entries that used
+           to sit in the rail one by one. The role gate is the same one. *@
         <div class="rail-group">
-            <a class="rail-link" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index" aria-current="@Current("Maintainer", "Configurations")">
-                <i class="bi bi-sliders" aria-hidden="true"></i><span>Settings</span>
-            </a>
-            <a class="rail-link" asp-area="Maintainer" asp-controller="Examples" asp-action="Index" aria-current="@Current("Maintainer", "Examples")">
-                <i class="bi bi-code-square" aria-hidden="true"></i><span>Examples</span>
-            </a>
-            <a class="rail-link" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index" aria-current="@Current("Maintainer", "ExampleTypes")">
-                <i class="bi bi-tags" aria-hidden="true"></i><span>Types</span>
-            </a>
-            <a class="rail-link" asp-area="Security" asp-controller="Users" asp-action="Index" aria-current="@Current("Security", "Users")">
-                <i class="bi bi-people-fill" aria-hidden="true"></i><span>Security</span>
-            </a>
-            <a class="rail-link" asp-area="Security" asp-controller="Roles" asp-action="Index" aria-current="@Current("Security", "Roles")">
-                <i class="bi bi-key" aria-hidden="true"></i><span>Permissions</span>
-            </a>
+            <div class="rail-disclosure">
+                <button class="rail-link rail-toggle" type="button" data-rail-toggle
+                        aria-controls="railAdministrationChildren" aria-expanded="@(administrationGroupOpen ? "true" : "false")">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                    <span>Administration</span>
+                    <i class="bi bi-chevron-down rail-toggle__chevron" aria-hidden="true"></i>
+                </button>
+                <span class="rail-group__caption">Administration</span>
+                <ul class="rail-children" id="railAdministrationChildren" aria-label="Administration"
+                    hidden="@(administrationGroupOpen ? null : "hidden")">
+                    <li>
+                        <a class="rail-child" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index" aria-current="@Current("Maintainer", "Configurations")">
+                            <i class="bi bi-sliders" aria-hidden="true"></i><span>Settings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="rail-child" asp-area="Maintainer" asp-controller="Examples" asp-action="Index" aria-current="@Current("Maintainer", "Examples")">
+                            <i class="bi bi-code-square" aria-hidden="true"></i><span>Examples</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="rail-child" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index" aria-current="@Current("Maintainer", "ExampleTypes")">
+                            <i class="bi bi-tags" aria-hidden="true"></i><span>Types</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="rail-child" asp-area="Security" asp-controller="Users" asp-action="Index" aria-current="@Current("Security", "Users")">
+                            <i class="bi bi-people-fill" aria-hidden="true"></i><span>Security</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="rail-child" asp-area="Security" asp-controller="Roles" asp-action="Index" aria-current="@Current("Security", "Roles")">
+                            <i class="bi bi-key" aria-hidden="true"></i><span>Permissions</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
     }
 </nav>
 
+<noscript>
+    <style>
+        /* Without JavaScript a group cannot toggle, so every child list stays
+           visible and the caption replaces the button as the group label. */
+        .rail-toggle { display: none; }
+        .rail-children[hidden] { display: flex !important; }
+
+        .rail-group__caption {
+            display: block;
+            padding: 7px 2px 4px;
+            color: var(--gw-ink-3);
+            font-size: 10px;
+            line-height: 1.2;
+            text-align: center;
+        }
+    </style>
+</noscript>
+
 <p id="theme-status" class="visually-hidden" role="status" aria-live="polite"></p>
-
-@if (!isAdministrator)
-{
-    <div class="offcanvas offcanvas-end admin-drawer" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="offcanvasExampleLabel">Administración</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body">
-            <div class="mb-3">
-                <h2 class="mb-3">Gestion de Usuarios y Permisos</h2>
-
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Security" asp-controller="Users" asp-action="Index">
-                            <i class="bi bi-person"></i>
-                            Usuarios del Sistema
-                        </a>
-                    </li>
-
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Security" asp-controller="Roles" asp-action="Index">
-                            <i class="bi bi-person-gear"></i>
-                            Permisos del Sistema
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="mb-3">
-                <h2 class="mb-3">Mantenedores</h2>
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="Configurations" asp-action="Index">Configurations</a>
-                    </li>
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="Examples" asp-action="Index">Examples</a>
-                    </li>
-                    <li class="list-group-item">
-                        <a class="nav-link" asp-area="Maintainer" asp-controller="ExampleTypes" asp-action="Index">ExampleTypes</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-}

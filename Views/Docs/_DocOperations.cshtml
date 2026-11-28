@@ -1,0 +1,59 @@
+@using FakeGundamWikiAPI.Areas.Maintainer.Models.Examples
+@model IList<ExampleDto>
+@{
+    // The operations of a resource travel as tab descriptors: verb and path are
+    // what a reader scans for, the title labels the panel and the example name
+    // is the key the maintainer module stores the sample under.
+    var operations = ViewData["DocOperations"] as List<(string Verb, string Path, string Title, string Example)>
+        ?? new List<(string Verb, string Path, string Title, string Example)>();
+}
+
+<h2 class="doc-section">Operations</h2>
+
+@if (operations.Count == 0)
+{
+    <p class="doc-empty__text">No operations are documented for this resource yet.</p>
+}
+else
+{
+    <div class="doc-tabs">
+        <div class="doc-tablist" role="tablist" aria-label="API operations" data-tablist>
+            @for (var i = 0; i < operations.Count; i++)
+            {
+                var operation = operations[i];
+                var selected = i == 0;
+                <button type="button" class="doc-tab" role="tab"
+                        id="op-tab-@operation.Example"
+                        aria-controls="op-panel-@operation.Example"
+                        aria-selected="@(selected ? "true" : "false")"
+                        tabindex="@(selected ? "0" : "-1")">
+                    <span class="doc-tab__verb">@operation.Verb</span>
+                    <span class="doc-tab__path">@operation.Path</span>
+                </button>
+            }
+        </div>
+
+        @* Without JavaScript the tab strip cannot switch panels, so every panel
+           stays visible and the strip steps out of the way. *@
+        <noscript>
+            <style>
+                .doc-tablist { display: none; }
+                .doc-tabpanel[hidden] { display: block !important; }
+            </style>
+        </noscript>
+
+        @for (var i = 0; i < operations.Count; i++)
+        {
+            var operation = operations[i];
+            var selected = i == 0;
+            <div class="doc-tabpanel" role="tabpanel"
+                 id="op-panel-@operation.Example"
+                 aria-labelledby="op-tab-@operation.Example"
+                 tabindex="0"
+                 hidden="@(!selected)">
+                <h3 class="doc-op__title">@operation.Title</h3>
+                <partial name="_DocExample" model='ExampleCodeViewModel.Create(operation.Example, Model)' />
+            </div>
+        }
+    </div>
+}

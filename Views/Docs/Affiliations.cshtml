@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "affiliations";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/affiliations", "Get all affiliations", "GetAffiliations"),
+        ("GET", "/api/affiliations/{id}", "Get a single affiliation", "GetAffiliationById"),
+        ("POST", "/api/affiliations", "Create a new affiliation", "CreateAffiliation"),
+        ("PUT", "/api/affiliations/{id}", "Update an affiliation", "UpdateAffiliation"),
+        ("DELETE", "/api/affiliations/{id}", "Active/Inactive an affiliation", "ToggleAffiliation"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all affiliations</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetAffiliations",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single affiliation</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetAffiliationById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new affiliation</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateAffiliation",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a affiliation</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateAffiliation",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a affiliation</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleAffiliation",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

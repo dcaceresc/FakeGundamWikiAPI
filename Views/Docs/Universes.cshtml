@@ -10,46 +10,22 @@
     ViewData["DocResource"] = "universes";
     ViewData["DocCrumb"] = "Docs";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("GET", "/api/universes", "Get all universes", "GetUniverses"),
+        ("GET", "/api/universes/{id}", "Get a single universe", "GetUniverseById"),
+        ("POST", "/api/universes", "Create a new universe", "CreateUniverse"),
+        ("PUT", "/api/universes/{id}", "Update a universe", "UpdateUniverse"),
+        ("DELETE", "/api/universes/{id}", "Active/Inactive a universe", "ToggleUniverse"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get all universes</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverses",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Get a single universe</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("GetUniverseById",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Create a new universe</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("CreateUniverse",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Update a universe</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("UpdateUniverse",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Active/Inactive a universe</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("ToggleUniverse",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />

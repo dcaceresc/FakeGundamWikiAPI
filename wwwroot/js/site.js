@@ -249,10 +249,152 @@ function modalOpen(route, titulo, size, xclose, scroll) {
 })()
 
 /*!
+ * Documentation tabs: one operation panel at a time.
+ *
+ * The markup already carries the tab roles and the first tab selected, so a
+ * reader without this script still sees the first operation. Here the roving
+ * tabindex, the panel switching and the arrow/Home/End keys are wired up.
+ * No dependency and no inline handler.
+ */
+;(() => {
+    'use strict'
+
+    const setupTablist = tablist => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'))
+        if (tabs.length === 0) {
+            return
+        }
+
+        const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls') || ''))
+
+        const select = (tab, moveFocus) => {
+            const index = tabs.indexOf(tab)
+            if (index < 0) {
+                return
+            }
+
+            tabs.forEach((other, position) => {
+                const chosen = position === index
+                other.setAttribute('aria-selected', String(chosen))
+                // Roving tabindex: only the selected tab sits in the tab order.
+                other.tabIndex = chosen ? 0 : -1
+                if (panels[position]) {
+                    panels[position].hidden = !chosen
+                }
+            })
+
+            if (moveFocus) {
+                tab.focus()
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => select(tab, false))
+
+            tab.addEventListener('keydown', event => {
+                const index = tabs.indexOf(tab)
+                let next = null
+
+                switch (event.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        next = tabs[(index + 1) % tabs.length]
+                        break
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        next = tabs[(index - 1 + tabs.length) % tabs.length]
+                        break
+                    case 'Home':
+                        next = tabs[0]
+                        break
+                    case 'End':
+                        next = tabs[tabs.length - 1]
+                        break
+                    default:
+                        return
+                }
+
+                event.preventDefault()
+                select(next, true)
+            })
+        })
+
+        // The server marks the first tab selected; keep panels in step with it.
+        select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false)
+    }
+
+    const setup = () => {
+        document.querySelectorAll('[data-tablist]').forEach(setupTablist)
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()
+
+/*!
+ * Rail groups: "Docs" and "Administration" are inline disclosures.
+ *
+ * Each trigger is a server-rendered button carrying aria-expanded and
+ * aria-controls, and its child list sits in normal flow directly beneath it,
+ * so the rail scrolls it into view instead of floating a panel over the page.
+ * The markup already opens the group whose page is current, so this script
+ * only toggles a group and lets Escape close it again.
+ */
+;(() => {
+    'use strict'
+
+    const setupGroup = toggle => {
+        const children = document.getElementById(toggle.getAttribute('aria-controls') || '')
+        if (!children) {
+            return
+        }
+
+        const setOpen = open => {
+            toggle.setAttribute('aria-expanded', String(open))
+            children.hidden = !open
+        }
+
+        // Enter and Space fire the native button click, so no key handling for
+        // the toggle itself; Escape closes the group and keeps focus on it.
+        toggle.addEventListener('click', () => setOpen(children.hidden))
+
+        toggle.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !children.hidden) {
+                event.preventDefault()
+                setOpen(false)
+            }
+        })
+
+        children.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !children.hidden) {
+                event.preventDefault()
+                setOpen(false)
+                toggle.focus()
+            }
+        })
+    }
+
+    const setup = () => {
+        document.querySelectorAll('[data-rail-toggle]').forEach(setupGroup)
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()
+
+/*!
  * Listing search: the five record listings filter their own rows as the
  * operator types. Case-insensitive, announced through a polite live region,
  * and an explicit no-match state that leaves the server-rendered empty state
- * (a table with no records at all) untouched.
+ * (a table with no records at all) untouched. Only the cells marked with
+ * data-list-search-text take part, so action controls and their notes never
+ * match; a row without markers falls back to its whole text.
  */
 ;(() => {
     'use strict'
@@ -279,13 +421,22 @@ function modalOpen(route, titulo, size, xclose, scroll) {
 
             const noun = count => count === 1 ? singular : plural
 
+            // The columns the placeholder promises, and nothing else. A row that carries no
+            // markers keeps the previous whole-row behaviour.
+            const haystack = row => {
+                const cells = row.querySelectorAll('[data-list-search-text]')
+                return cells.length === 0
+                    ? (row.textContent || '')
+                    : Array.from(cells, cell => cell.textContent || '').join(' ')
+            }
+
             const apply = () => {
                 const query = input.value.trim()
                 const needle = query.toLocaleLowerCase()
                 let visible = 0
 
                 rows.forEach(row => {
-                    const matches = needle === '' || (row.textContent || '').toLocaleLowerCase().includes(needle)
+                    const matches = needle === '' || haystack(row).toLocaleLowerCase().includes(needle)
                     row.hidden = !matches
                     if (matches) {
                         visible += 1

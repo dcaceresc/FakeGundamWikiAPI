@@ -63,3 +63,38 @@ Confirmed defect: a brand-new database seeds 1 user, 1 role and 0 role assignmen
 - L19: T4.1 done: the seed hashes the password with `AuthenticationService.HashPassword`, resolves the role once and assigns it, and gates the demo account by environment. Development seeds the documented demo administrator; other environments seed `Seed:AdminUserName` only when `Seed:AdminPassword` is supplied. Three new tests cover Development login through both the API and the MVC form, Production without configuration (404, no administrator) and Production with configuration. Suite 16/16 fresh and 16/16 on the restored copy.
 - L20: `render.yaml` now declares `Seed__AdminUserName` (plain value) and `Seed__AdminPassword` (`sync: false`) because a Production instance seeds no administrator otherwise, and `docs/render-deploy.md` lists the variable. Existing databases are not rewritten: only a brand-new one gets the fixed seed.
 - L21: Independent verification: S15 and S16 met, RED at the previous commit (3 failing seed tests) and GREEN after the fix, no password reaches any captured log, configured and demo accounts are correctly separated, restarts are idempotent, and an existing database keeps its rows. Its advisories were documentation wording only (the Blueprint value versus secret distinction and an exception for Development with an explicit password); both are corrected here.
+
+## T5 — Navegación y operaciones en pestañas
+User feedback: remove the "Areas" button and the offcanvas it opens; render the documentation operations (GET, Create, PUT, DELETE) as tabs so a reader finds what they need quickly; remove the max width on `.maint-page` so the admin pages follow the same design; and in the left sidebar make "Docs" a dropdown that opens the documentation options.
+- S17: No "Areas" control and no offcanvas exists in the interface; the rail is the only navigation.
+- S18: Each documentation resource page presents its operations as tabs, one panel visible at a time, operable by keyboard with the arrow keys, Home and End.
+- S19: Maintainer and security pages use the full available width, with no `.maint-page` max width.
+- S20: In the rail, "Docs" opens a dropdown listing the documentation options (Auth and the eight resources), with `aria-expanded`, Escape and outside-click handling, and a visible current-page state.
+
+### Tasks
+- T5.1 [S17-S20] Implement the four refinements without touching routes, forms or server behaviour. Route: delegated writer. Status: in progress. Commit: pending.
+- L22: T5.1 done: the Areas control and its offcanvas drawer are gone (0 hooks in the shared header), documentation operations render as an ARIA tablist with roving tabindex, arrows/Home/End and a `<noscript>` fallback that stacks the panels, `.maint-page` lost its max width with the form measure moved to `.maint-form`, and the rail "Docs" entry is a server-rendered disclosure with `aria-expanded`, `aria-current`, Escape and outside-click handling. Verified over 6 routes × 2 widths × 2 themes: 24 combinations, no console errors, no overflow, tabs switch by click and keyboard, Copy and the response toggle still work inside tabs, AA contrast. Suite 16/16.
+
+## T6 — Grupos desplegables en el raíl
+User correction: the dropdown was not what they wanted. The rail must show only a "Docs" button; pressing it reveals the documentation entries below it, inline. Likewise, "Administration" replaces the individual admin entries: pressing it reveals those entries below.
+- S21: The rail renders two collapsible groups, "Docs" and "Administration", each triggered by its own row, with the children rendered inline beneath the trigger inside the rail (no floating or fixed-positioned panel).
+- S22: Each group exposes `aria-expanded` on its trigger, keeps the children reachable without JavaScript, marks the current page, and opens automatically when the current page belongs to it.
+
+### Tasks
+- T6.1 [S21,S22] Replace the floating Docs menu with inline collapsible groups for Docs and Administration. Route: delegated writer. Status: in progress. Commit: pending.
+- L23: T6.1 done: the floating menu is gone (0 references) and the rail now has two inline collapsible groups, "Docs" and "Administration", each a button with `aria-expanded` whose children render in normal flow directly beneath it. The groups auto-open when the current page belongs to them, mark the current page, work with keyboard, and degrade to visible links without JavaScript. The eight duplicated resource anchors that lived at rail level were removed because they are now the Docs children. Verified at 1440/820 in both themes: children sit 2 px under the trigger inside the rail, 0 fixed-positioned nodes, no overflow, AA contrast, suite 16/16.
+
+## T7 — Cierre de avisos acumulados
+User request: remove the repetitive Docs button from the home page and review every unresolved advisory.
+- S23: `Views/Home/Index.cshtml` no longer offers a Docs action, because the rail already exposes documentation.
+- S24: The listing search matches only the data columns it promises (name, value/result, state), not action labels.
+- S25: Filter status and empty-state wording use the noun the page actually uses, consistently before and after filtering.
+- S26: The `.maint-empty--filter` rule applies the emphasis it declares.
+- S27: The search scaffold lives in one shared partial instead of five copies.
+- S28: The seed logs only what it did, and a user that already exists but lacks the Administrator role gets it assigned on the next start.
+- Deferred with reasons: nested projection duplication in `MobileSuitResponseMapping` and shape coverage for the other modules; both need their own unit and touch reviewed mapping code.
+
+### Tasks
+- T7.1 [S23-S28] Apply the six fixes with a test for the role-assignment path. Route: delegated writer. Status: in progress. Commit: pending.
+- L24: T7.1 done. Home no longer offers the Docs action; the listing search reads only the marked data cells with a whole-row fallback, so action labels no longer match; each page states its noun once and the status, label and empty state share it; the `.maint-empty--filter` cascade now applies its left-edge emphasis; the search scaffold lives in `Views/Shared/_ListSearch.cshtml` used by the five listings; and the seed logs what it actually did and restores a missing Administrator assignment idempotently. Verified: "edit"/"pause"/"resume" match 0 rows on all five listings while promised columns still match, the no-match panel shows, clearing restores rows, no console errors, `.maint-empty--filter` computes `--gw-line-2` on the left edge only, and `AdministratorRoleSeedTests` was RED before the seed fix (assignment not restored) and green after. Suite 18/18 fresh and 18/18 on the restored copy.
+- L25: Deferred on purpose, with reasons: `MobileSuitResponseMapping` still duplicates nested projections that exist in their own response types, and only the users payload has a shape test — both touch mapping code that was already reviewed and deserve their own unit.

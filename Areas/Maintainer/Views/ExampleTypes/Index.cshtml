@@ -3,6 +3,12 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "ExampleTypes";
+    // The page speaks of example types, so its search and its count do too.
+    var noun = "example type";
+    var nouns = "example types";
+    var search = (InputId: "exampleTypesSearch", TableId: "exampleTypesTable",
+        Placeholder: "Filter by name or state", Noun: noun, Nouns: nouns, Count: Model.Count,
+        Scope: (string?)null, EmptyTitle: (string?)null, EmptyText: (string?)null);
 }
 
 <div class="maint-page">
@@ -35,7 +41,7 @@
         </div>
 
         <p class="maint-meta">
-            <span>@Model.Count @(Model.Count == 1 ? "type" : "types")</span>
+            <span>@Model.Count @(Model.Count == 1 ? noun : nouns)</span>
         </p>
     </header>
 
@@ -54,33 +60,7 @@
     }
     else
     {
-        <div class="maint-filter">
-            <label class="maint-filter__label" for="exampleTypesSearch">Search example types</label>
-            <div class="maint-filter__field">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <input class="form-control maint-filter__input" id="exampleTypesSearch" type="search"
-                       autocomplete="off" placeholder="Filter by name or state"
-                       aria-describedby="exampleTypesSearchStatus"
-                       data-list-search="exampleTypesTable"
-                       data-list-search-noun="example type" data-list-search-nouns="example types">
-            </div>
-            <p class="maint-filter__status" id="exampleTypesSearchStatus" role="status" aria-live="polite"
-               data-list-search-status="exampleTypesTable">
-                Showing all @Model.Count @(Model.Count == 1 ? "type" : "types").
-            </p>
-        </div>
-
-        <div class="maint-empty maint-empty--filter" id="exampleTypesSearchEmpty"
-             data-list-search-empty="exampleTypesTable" hidden>
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <div class="maint-empty__body">
-                <p class="maint-empty__title">No example types match your search</p>
-                <p class="maint-empty__text">
-                    Nothing in this table matches the filter. Clear the search field to see all
-                    @Model.Count types again.
-                </p>
-            </div>
-        </div>
+        <partial name="_ListSearch" model="search" />
 
         <div class="maint-table-wrap" role="region" aria-label="Example types, scrollable table" tabindex="0">
             <table class="maint-table" id="exampleTypesTable">
@@ -98,8 +78,8 @@
                     {
                         <tr>
                             <td class="maint-table__num">@item.ExampleTypeId</td>
-                            <td>@item.ExampleTypeName</td>
-                            <td class="maint-table__state">
+                            <td data-list-search-text>@item.ExampleTypeName</td>
+                            <td class="maint-table__state" data-list-search-text>
                                 @if (item.IsActive)
                                 {
                                     <span class="maint-state maint-state--active">

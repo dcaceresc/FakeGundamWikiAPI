@@ -9,28 +9,19 @@
     ViewData["DocEndpoint"] = "/api/auth";
     ViewData["DocResource"] = "the auth operations";
     ViewData["DocEmpty"] = Model.Count == 0;
+    // The operations render as tabs: verb and path are what a reader scans for.
+    ViewData["DocOperations"] = new List<(string Verb, string Path, string Title, string Example)>
+    {
+        ("POST", "/api/auth/login", "Login", "Login"),
+        ("POST", "/api/auth/refreshToken", "Refresh Token", "RefreshToken"),
+    };
     Layout = "_LayoutDocs";
 }
 
 <div class="doc-page">
     <partial name="_DocHeader" />
 
-    <h2 class="doc-section">Auth operations</h2>
-
-    <ol class="doc-ops">
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Login</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("Login",Model)' />
-        </li>
-        <li class="doc-op">
-            <div class="doc-op__head">
-                <h2 class="doc-op__title">Refresh Token</h2>
-            </div>
-            <partial name="_DocExample" model='ExampleCodeViewModel.Create("RefreshToken",Model)' />
-        </li>
-    </ol>
+    <partial name="_DocOperations" model="Model" />
 </div>
 
 <partial name="_DocScripts" />
