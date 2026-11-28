@@ -63,3 +63,13 @@ Confirmed defect: a brand-new database seeds 1 user, 1 role and 0 role assignmen
 - L19: T4.1 done: the seed hashes the password with `AuthenticationService.HashPassword`, resolves the role once and assigns it, and gates the demo account by environment. Development seeds the documented demo administrator; other environments seed `Seed:AdminUserName` only when `Seed:AdminPassword` is supplied. Three new tests cover Development login through both the API and the MVC form, Production without configuration (404, no administrator) and Production with configuration. Suite 16/16 fresh and 16/16 on the restored copy.
 - L20: `render.yaml` now declares `Seed__AdminUserName` (plain value) and `Seed__AdminPassword` (`sync: false`) because a Production instance seeds no administrator otherwise, and `docs/render-deploy.md` lists the variable. Existing databases are not rewritten: only a brand-new one gets the fixed seed.
 - L21: Independent verification: S15 and S16 met, RED at the previous commit (3 failing seed tests) and GREEN after the fix, no password reaches any captured log, configured and demo accounts are correctly separated, restarts are idempotent, and an existing database keeps its rows. Its advisories were documentation wording only (the Blueprint value versus secret distinction and an exception for Development with an explicit password); both are corrected here.
+
+## T5 — Navegación y operaciones en pestañas
+User feedback: remove the "Areas" button and the offcanvas it opens; render the documentation operations (GET, Create, PUT, DELETE) as tabs so a reader finds what they need quickly; remove the max width on `.maint-page` so the admin pages follow the same design; and in the left sidebar make "Docs" a dropdown that opens the documentation options.
+- S17: No "Areas" control and no offcanvas exists in the interface; the rail is the only navigation.
+- S18: Each documentation resource page presents its operations as tabs, one panel visible at a time, operable by keyboard with the arrow keys, Home and End.
+- S19: Maintainer and security pages use the full available width, with no `.maint-page` max width.
+- S20: In the rail, "Docs" opens a dropdown listing the documentation options (Auth and the eight resources), with `aria-expanded`, Escape and outside-click handling, and a visible current-page state.
+
+### Tasks
+- T5.1 [S17-S20] Implement the four refinements without touching routes, forms or server behaviour. Route: delegated writer. Status: in progress. Commit: pending.
