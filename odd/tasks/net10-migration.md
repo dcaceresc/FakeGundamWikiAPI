@@ -47,3 +47,12 @@ User decision: "remplaza swagger con scalar".
 - L10: The first correction removed the always-null `Password` member, and the successor lineage rejected that as a contract change: the baseline JSON always carried `password` with a null value. Correction now restores the member with an explicit comment that it must never be populated, and the test asserts the key exists, is null and that `hashPassword` never appears.
 - L11: The successor lineage review closed approved (review-dcbd4433c2e01b17, authority burned) after the targeted validator accepted the correction. Suite 10/10 fresh and 10/10 on the restored copy; Release build 0 errors.
 - L12: Open follow-ups from the advisories, not blocking: (a) MobileSuitResponseMapping duplicates nested projections that exist in their own response types; (b) only the users payload is pinned by a shape test, so the other new projections rely on the differential capture in /tmp; (c) a real `docker build` remains unverified (Docker socket permissions).
+
+## T5 — Carter modernisation
+User instruction: "solo actualiza carter" (BuscaTuGunpla also uses Carter, so no endpoint style is ported from it).
+- S11: Carter stays at the newest version that supports net10.0 (11.0.0 targets net11.0 only), and the obsolete `CarterModule` base class is replaced by `ICarterModule` so the nine CS0618 warnings disappear.
+- S12: Routes, prefixes, authorization requirements and handlers keep working: the suite stays green and the served OpenAPI document keeps the same paths.
+
+### Tasks
+- T5.1 [S11] Migrate the nine modules to `ICarterModule`, keeping each route prefix explicit. Route: delegated writer. Status: in progress. Commit: pending.
+- T5.2 [S12] Verify build without CS0618, suite green and OpenAPI paths unchanged. Route: inline. Status: pending. Commit: pending.
