@@ -12,6 +12,7 @@
                 : null;
     }
 
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdministrator = User.IsInRole("Administrator");
     var userName = User.Identity?.Name
         ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
@@ -29,15 +30,58 @@
         <span class="brand__tagline d-none d-lg-inline">Maintainer workspace</span>
     </a>
     <div class="topbar__actions">
+        @* The rail links the maintainer and security areas, so the top bar only
+           offers the administrator entry point while nobody is signed in. *@
+        @if (!isAdministrator)
+        {
+            @* AdminLogin's GET action is attribute-routed at /admin; the tag helper
+               resolves to the POST route, which answers 405 to a navigation. *@
+            <a class="topbar-link" href="/admin">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <span class="topbar-link__text">Admin</span>
+            </a>
+            <button class="topbar-link" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
+                <i class="bi bi-list" aria-hidden="true"></i>
+                <span class="topbar-link__text">Areas</span>
+            </button>
+        }
+        <a class="topbar-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank" rel="noopener">
+            <i class="bi bi-github" aria-hidden="true"></i>
+            <span class="topbar-link__text">GitHub</span>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Theme: light. Switch to dark.">
             <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
             <span class="theme-toggle__text">Theme: <span data-theme-label>Light</span></span>
         </button>
-        @if (User.Identity?.IsAuthenticated == true)
+        @if (isAdministrator)
         {
-            <span class="userchip">
+            @* The chip opens the account menu; logout lives there instead of in
+               the bar, and the menu closes on Escape and on an outside click. *@
+            <div class="topbar-user">
+                <button class="userchip" type="button" id="userChip" data-user-chip aria-controls="userChipMenu" aria-expanded="false">
+                    <span class="avatar" aria-hidden="true">@initial</span>
+                    <span class="userchip__name">@userName</span>
+                    <i class="bi bi-chevron-down userchip__chevron" aria-hidden="true"></i>
+                    <span class="visually-hidden">account menu</span>
+                </button>
+                <div class="userchip-menu" id="userChipMenu" aria-labelledby="userChip" hidden>
+                    <p class="userchip-menu__head">
+                        <span class="userchip-menu__label">Signed in as</span>
+                        <span class="userchip-menu__name">@userName</span>
+                    </p>
+                    <a class="userchip-menu__item" asp-area="Security" asp-controller="Account" asp-action="Logout">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        }
+        else if (isAuthenticated)
+        {
+            <span class="userchip userchip--static">
                 <span class="avatar" aria-hidden="true">@initial</span>
-                <span class="d-none d-md-inline">@userName</span>
+                <span class="userchip__name">@userName</span>
             </span>
         }
     </div>
@@ -100,29 +144,11 @@
             </a>
         </div>
     }
-
-    <div class="rail-group rail-group--end">
-        @if (isAdministrator)
-        {
-            <a class="rail-link" href="#offcanvasExample" data-bs-toggle="offcanvas" role="button" aria-controls="offcanvasExample">
-                <i class="bi bi-gear" aria-hidden="true"></i><span>Admin</span>
-            </a>
-        }
-        <a class="rail-link" href="https://github.com/dcaceresc/FakeGundamWikiAPI" target="_blank" rel="noopener">
-            <i class="bi bi-github" aria-hidden="true"></i><span>GitHub</span>
-        </a>
-        @if (isAdministrator)
-        {
-            <a class="rail-link" asp-area="Security" asp-controller="Account" asp-action="Logout">
-                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span>
-            </a>
-        }
-    </div>
 </nav>
 
 <p id="theme-status" class="visually-hidden" role="status" aria-live="polite"></p>
 
-@if (isAdministrator)
+@if (!isAdministrator)
 {
     <div class="offcanvas offcanvas-end admin-drawer" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
         <div class="offcanvas-header">

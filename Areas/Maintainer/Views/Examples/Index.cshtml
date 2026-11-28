@@ -60,8 +60,37 @@
     }
     else
     {
+        <div class="maint-filter">
+            <label class="maint-filter__label" for="examplesSearch">Search examples</label>
+            <div class="maint-filter__field">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control maint-filter__input" id="examplesSearch" type="search"
+                       autocomplete="off" placeholder="Filter by name, code, result or state"
+                       aria-describedby="examplesSearchStatus"
+                       data-list-search="examplesTable"
+                       data-list-search-noun="example" data-list-search-nouns="examples"
+                       data-list-search-scope="on this page">
+            </div>
+            <p class="maint-filter__status" id="examplesSearchStatus" role="status" aria-live="polite"
+               data-list-search-status="examplesTable">
+                Showing all @Model.Count @(Model.Count == 1 ? "example" : "examples") on this page.
+            </p>
+        </div>
+
+        <div class="maint-empty maint-empty--filter" id="examplesSearchEmpty"
+             data-list-search-empty="examplesTable" hidden>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <div class="maint-empty__body">
+                <p class="maint-empty__title">No examples match your search</p>
+                <p class="maint-empty__text">
+                    Nothing on this page matches the filter. Clear the search field to see all
+                    @Model.Count rows again, or open another page below.
+                </p>
+            </div>
+        </div>
+
         <div class="maint-table-wrap" role="region" aria-label="Examples, scrollable table" tabindex="0">
-            <table class="maint-table maint-table--wide">
+            <table class="maint-table maint-table--wide" id="examplesTable">
                 <caption class="visually-hidden">Examples with their code, expected result, current state and available actions</caption>
                 <thead>
                     <tr>

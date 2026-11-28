@@ -57,8 +57,36 @@
     }
     else
     {
+        <div class="maint-filter">
+            <label class="maint-filter__label" for="usersSearch">Search accounts</label>
+            <div class="maint-filter__field">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control maint-filter__input" id="usersSearch" type="search"
+                       autocomplete="off" placeholder="Filter by username, name, role or state"
+                       aria-describedby="usersSearchStatus"
+                       data-list-search="usersTable"
+                       data-list-search-noun="account" data-list-search-nouns="accounts">
+            </div>
+            <p class="maint-filter__status" id="usersSearchStatus" role="status" aria-live="polite"
+               data-list-search-status="usersTable">
+                Showing all @Model.Count @(Model.Count == 1 ? "account" : "accounts").
+            </p>
+        </div>
+
+        <div class="maint-empty maint-empty--filter" id="usersSearchEmpty"
+             data-list-search-empty="usersTable" hidden>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <div class="maint-empty__body">
+                <p class="maint-empty__title">No accounts match your search</p>
+                <p class="maint-empty__text">
+                    Nothing in this table matches the filter. Clear the search field to see all
+                    @Model.Count accounts again.
+                </p>
+            </div>
+        </div>
+
         <div class="maint-table-wrap" role="region" aria-label="User accounts, scrollable table" tabindex="0">
-            <table class="maint-table maint-table--wide">
+            <table class="maint-table maint-table--wide" id="usersTable">
                 <caption class="visually-hidden">User accounts with their roles, current state and available actions</caption>
                 <thead>
                     <tr>

@@ -187,3 +187,136 @@ function modalOpen(route, titulo, size, xclose, scroll) {
         })
     }
 })()
+
+/*!
+ * Account menu: the chip in the top bar opens the panel that holds logout.
+ *
+ * It is a disclosure, not an ARIA menu: a real button, an expanded state on
+ * that button, Escape closes it and returns focus to the chip, and a click
+ * outside closes it. No dependency and no inline script.
+ */
+;(() => {
+    'use strict'
+
+    const setup = () => {
+        const chip = document.querySelector('[data-user-chip]')
+        if (!chip) {
+            return
+        }
+
+        const menu = document.getElementById(chip.getAttribute('aria-controls') || '')
+        if (!menu) {
+            return
+        }
+
+        const setOpen = open => {
+            menu.hidden = !open
+            chip.setAttribute('aria-expanded', String(open))
+        }
+
+        chip.addEventListener('click', () => setOpen(menu.hidden))
+
+        menu.addEventListener('click', event => {
+            if (event.target instanceof Element && event.target.closest('a')) {
+                setOpen(false)
+            }
+        })
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !menu.hidden) {
+                event.preventDefault()
+                setOpen(false)
+                chip.focus()
+            }
+        })
+
+        document.addEventListener('click', event => {
+            if (menu.hidden || !(event.target instanceof Element)) {
+                return
+            }
+            if (chip.contains(event.target) || menu.contains(event.target)) {
+                return
+            }
+            setOpen(false)
+        })
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()
+
+/*!
+ * Listing search: the five record listings filter their own rows as the
+ * operator types. Case-insensitive, announced through a polite live region,
+ * and an explicit no-match state that leaves the server-rendered empty state
+ * (a table with no records at all) untouched.
+ */
+;(() => {
+    'use strict'
+
+    const setup = () => {
+        const inputs = Array.from(document.querySelectorAll('[data-list-search]'))
+        if (inputs.length === 0) {
+            return
+        }
+
+        inputs.forEach(input => {
+            const table = document.getElementById(input.getAttribute('data-list-search') || '')
+            if (!table || table.tBodies.length === 0) {
+                return
+            }
+
+            const rows = Array.from(table.tBodies[0].rows)
+            const status = document.querySelector(`[data-list-search-status="${table.id}"]`)
+            const empty = document.querySelector(`[data-list-search-empty="${table.id}"]`)
+            const singular = input.getAttribute('data-list-search-noun') || 'row'
+            const plural = input.getAttribute('data-list-search-nouns') || `${singular}s`
+            const scope = input.getAttribute('data-list-search-scope') || ''
+            const suffix = scope === '' ? '' : ` ${scope}`
+
+            const noun = count => count === 1 ? singular : plural
+
+            const apply = () => {
+                const query = input.value.trim()
+                const needle = query.toLocaleLowerCase()
+                let visible = 0
+
+                rows.forEach(row => {
+                    const matches = needle === '' || (row.textContent || '').toLocaleLowerCase().includes(needle)
+                    row.hidden = !matches
+                    if (matches) {
+                        visible += 1
+                    }
+                })
+
+                if (status) {
+                    status.textContent = needle === ''
+                        ? `Showing all ${rows.length} ${noun(rows.length)}${suffix}.`
+                        : `${visible} of ${rows.length} ${noun(rows.length)}${suffix} match \u201c${query}\u201d.`
+                }
+
+                if (empty) {
+                    empty.hidden = needle === '' || visible > 0
+                }
+            }
+
+            input.addEventListener('input', apply)
+            input.addEventListener('search', apply)
+
+            // A value restored by the browser (back/forward) arrives with the
+            // rows still in their server-rendered state.
+            if (input.value !== '') {
+                apply()
+            }
+        })
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup)
+    } else {
+        setup()
+    }
+})()

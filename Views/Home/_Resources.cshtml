@@ -1,333 +1,115 @@
-﻿<h2 class="mt-5">Resources</h2>
+﻿@{
+    // The endpoints the API exposes, grouped exactly as the documentation pages
+    // name them. The table chrome is shared with the rest of the shell.
+    var resourceGroups = new[]
+    {
+        ("Auth", new[]
+        {
+            ("POST", "/auth/login", "Log in to the application"),
+            ("POST", "/auth/refreshToken", "Refresh the token")
+        }),
+        ("Affiliations", new[]
+        {
+            ("GET", "/affiliations", "Get all affiliations"),
+            ("GET", "/affiliations/:id", "Get an affiliation by id"),
+            ("POST", "/affiliations", "Create a new affiliation"),
+            ("PUT", "/affiliations/:id", "Update an affiliation by id"),
+            ("DELETE", "/affiliations/:id", "Delete an affiliation by id")
+        }),
+        ("Characters", new[]
+        {
+            ("GET", "/characters", "Get all characters"),
+            ("GET", "/characters/:id", "Get a character by id"),
+            ("POST", "/characters", "Create a new character"),
+            ("PUT", "/characters/:id", "Update a character by id"),
+            ("DELETE", "/characters/:id", "Delete a character by id")
+        }),
+        ("Manufacturers", new[]
+        {
+            ("GET", "/manufacturers", "Get all manufacturers"),
+            ("GET", "/manufacturers/:id", "Get a manufacturer by id"),
+            ("POST", "/manufacturers", "Create a new manufacturer"),
+            ("PUT", "/manufacturers/:id", "Update a manufacturer by id"),
+            ("DELETE", "/manufacturers/:id", "Delete a manufacturer by id")
+        }),
+        ("Mobile Suits", new[]
+        {
+            ("GET", "/mobile-suits", "Get all mobile suits"),
+            ("GET", "/mobile-suits/:id", "Get a mobile suits by id"),
+            ("POST", "/mobile-suits", "Create a new mobile suits"),
+            ("PUT", "/mobile-suits/:id", "Update a mobile suits by id"),
+            ("DELETE", "/mobile-suits/:id", "Delete a mobile suits by id")
+        }),
+        ("Roles", new[]
+        {
+            ("GET", "/roles", "Get all roles"),
+            ("GET", "/roles/:id", "Get a role by id"),
+            ("POST", "/roles", "Create a new roles"),
+            ("PUT", "/roles/:id", "Update a role by id"),
+            ("DELETE", "/roles/:id", "Delete a role by id")
+        }),
+        ("Series", new[]
+        {
+            ("GET", "/series", "Get all series"),
+            ("GET", "/series/:id", "Get a serie by id"),
+            ("POST", "/series", "Create a new serie"),
+            ("PUT", "/series/:id", "Update a serie by id"),
+            ("DELETE", "/series/:id", "Delete a serie by id")
+        }),
+        ("Universes", new[]
+        {
+            ("GET", "/universes", "Get all universes"),
+            ("GET", "/universes/:id", "Get a universe by id"),
+            ("POST", "/universes", "Create a new universe"),
+            ("PUT", "/universes/:id", "Update a universe by id"),
+            ("DELETE", "/universes/:id", "Delete a universe by id")
+        }),
+        ("Users", new[]
+        {
+            ("GET", "/users", "Get all users"),
+            ("GET", "/users/:id", "Get a users by id"),
+            ("POST", "/users", "Create a new user"),
+            ("PUT", "/users/:id", "Update a user by id"),
+            ("DELETE", "/users/:id", "Delete a user by id")
+        })
+    };
+}
 
-<p>Fake Gundam Wiki API comes with a set of resources:</p>
+<section class="home-section" aria-labelledby="home-resources">
+    <header class="home-section__head">
+        <h2 class="home-section__title" id="home-resources">Resources</h2>
+        <p class="home-section__lead">Fake Gundam Wiki API comes with a set of resources:</p>
+    </header>
 
-<h3>Auth</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>POST</td>
-            <td>/auth/login</td>
-            <td>Log in to the application</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/auth/refreshToken</td>
-            <td>Refresh the token</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>Affiliations</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/affiliations</td>
-            <td>Get all affiliations</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/affiliations/:id</td>
-            <td>Get an affiliation by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/affiliations</td>
-            <td>Create a new affiliation</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/affiliations/:id</td>
-            <td>Update an affiliation by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/affiliations/:id</td>
-            <td>Delete an affiliation by id</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>Characters</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/characters</td>
-            <td>Get all characters</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/characters/:id</td>
-            <td>Get a character by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/characters</td>
-            <td>Create a new character</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/characters/:id</td>
-            <td>Update a character by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/characters/:id</td>
-            <td>Delete a character by id</td>
-        </tr>
-    </tbody>
-</table>
-
-
-<h3>Manufacturers</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/manufacturers</td>
-            <td>Get all manufacturers</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/manufacturers/:id</td>
-            <td>Get a manufacturer by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/manufacturers</td>
-            <td>Create a new manufacturer</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/manufacturers/:id</td>
-            <td>Update a manufacturer by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/manufacturers/:id</td>
-            <td>Delete a manufacturer by id</td>
-        </tr>
-    </tbody>
-</table>
-
-
-<h3>Mobile Suits</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/mobile-suits</td>
-            <td>Get all mobile suits</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/mobile-suits/:id</td>
-            <td>Get a mobile suits by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/mobile-suits</td>
-            <td>Create a new mobile suits</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/mobile-suits/:id</td>
-            <td>Update a mobile suits by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/mobile-suits/:id</td>
-            <td>Delete a mobile suits by id</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>Roles</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/roles</td>
-            <td>Get all roles</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/roles/:id</td>
-            <td>Get a role by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/roles</td>
-            <td>Create a new roles</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/roles/:id</td>
-            <td>Update a role by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/roles/:id</td>
-            <td>Delete a role by id</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>Series</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/series</td>
-            <td>Get all series</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/series/:id</td>
-            <td>Get a serie by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/series</td>
-            <td>Create a new serie</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/series/:id</td>
-            <td>Update a serie by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/series/:id</td>
-            <td>Delete a serie by id</td>
-        </tr>
-    </tbody>
-</table>
-
-
-<h3>Universes</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/universes</td>
-            <td>Get all universes</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/universes/:id</td>
-            <td>Get a universe by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/universes</td>
-            <td>Create a new universe</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/universes/:id</td>
-            <td>Update a universe by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/universes/:id</td>
-            <td>Delete a universe by id</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>Users</h3>
-<table class="table table-bordered mb-3">
-    <thead>
-        <tr>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GET</td>
-            <td>/users</td>
-            <td>Get all users</td>
-        </tr>
-        <tr>
-            <td>GET</td>
-            <td>/users/:id</td>
-            <td>Get a users by id</td>
-        </tr>
-        <tr>
-            <td>POST</td>
-            <td>/users</td>
-            <td>Create a new user</td>
-        </tr>
-        <tr>
-            <td>PUT</td>
-            <td>/users/:id</td>
-            <td>Update a user by id</td>
-        </tr>
-        <tr>
-            <td>DELETE</td>
-            <td>/users/:id</td>
-            <td>Delete a user by id</td>
-        </tr>
-    </tbody>
-</table>
+    <div class="home-resources">
+        @foreach (var group in resourceGroups)
+        {
+            var captionId = "home-resource-" + group.Item1.Replace(" ", "-").ToLowerInvariant();
+            <section class="home-resource" aria-labelledby="@captionId">
+                <h3 class="home-resource__title" id="@captionId">@group.Item1</h3>
+                <div class="home-table-wrap" role="region" aria-labelledby="@captionId" tabindex="0">
+                    <table class="home-table">
+                        <caption class="visually-hidden">@group.Item1 endpoints with their method, route and description</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Method</th>
+                                <th scope="col">Route</th>
+                                <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var endpoint in group.Item2)
+                            {
+                                <tr>
+                                    <td>@endpoint.Item1</td>
+                                    <td>@endpoint.Item2</td>
+                                    <td>@endpoint.Item3</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    </div>
+</section>
