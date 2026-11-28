@@ -15,10 +15,26 @@ public static class InitialiserExtensions
 }
 
 
-public class ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context)
+public class ApplicationDbContextInitialiser(
+    ILogger<ApplicationDbContextInitialiser> logger,
+    ApplicationDbContext context,
+    AuthenticationService authenticationService,
+    IConfiguration configuration,
+    IHostEnvironment environment)
 {
+    private const string AdministratorRoleName = "Administrator";
+
+    // Credentials for the local demo database only. They are documented in docs/net10-baseline.md
+    // and are seeded exclusively in Development, or wherever a deployment configures its own
+    // administrator through Seed:AdminUserName / Seed:AdminPassword.
+    private const string DevelopmentAdministratorUserName = "admin";
+    private const string DevelopmentAdministratorPassword = "admin123";
+
     private readonly ILogger<ApplicationDbContextInitialiser> _logger = logger;
     private readonly ApplicationDbContext _context = context;
+    private readonly AuthenticationService _authenticationService = authenticationService;
+    private readonly IConfiguration _configuration = configuration;
+    private readonly IHostEnvironment _environment = environment;
 
 
 
@@ -50,9 +66,9 @@ public class ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitial
 
     public async Task TrySeedAsync()
     {
-        await SeedRoleAsync("Administrator");
+        var administratorRole = await SeedRoleAsync(AdministratorRoleName);
 
-        await SeedUserAsync("admin", "User", "Administrator", "Administrator", "admin123");
+        await SeedAdministratorAsync(administratorRole);
 
         await SeedConfiguration("SiteStatus", "true");
         await SeedConfiguration("SiteURL", "https://fakegundamwikiapi.onrender.com/");
@@ -61,36 +77,69 @@ public class ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitial
         await _context.SaveChangesAsync();
     }
 
-    private async Task SeedRoleAsync(string roleName)
+    private async Task<Role> SeedRoleAsync(string roleName)
     {
-        if (!_context.Roles.Any(x => x.RoleName == roleName))
-        {
-            var role = Role.Create(roleName);
-            await _context.Roles.AddAsync(role);
-        }
+        var role = await _context.Roles.SingleOrDefaultAsync(x => x.RoleName == roleName);
+
+        if (role != null)
+            return role;
+
+        role = Role.Create(roleName);
+
+        await _context.Roles.AddAsync(role);
+
+        // RoleId is assigned by the database, and the role assignment needs it.
+        await _context.SaveChangesAsync();
+
+        return role;
     }
 
-    private async Task SeedUserAsync(string userName, string firstName, string lastName, string password, string roleName)
+    /// <summary>
+    /// Seeds the administrator only where its password comes from a known source: the documented
+    /// demo credentials in Development, or the deployment configuration anywhere else. Never log
+    /// the password.
+    /// </summary>
+    private async Task SeedAdministratorAsync(Role administratorRole)
     {
-        if (!_context.Users.Any(x => x.UserName == userName))
+        var configuredPassword = _configuration["Seed:AdminPassword"];
+        var configuredUserName = _configuration["Seed:AdminUserName"];
+        var configured = !string.IsNullOrWhiteSpace(configuredPassword);
+
+        if (!configured && !_environment.IsDevelopment())
         {
-            var user = User.Create(userName, firstName, lastName, password);
-
-            await _context.Users.AddAsync(user);
-
-            await _context.SaveChangesAsync();
-
-            var role = await _context.Roles.SingleOrDefaultAsync(r => r.RoleName == roleName);
-
-            if (role != null)
-            {
-                var userRole = user.AssignRole(role.RoleId);
-                if (!_context.UserRoles.Any(x => x.UserId == user.UserId && x.RoleId == role.RoleId))
-                {
-                    await _context.UserRoles.AddAsync(userRole);
-                }
-            }
+            _logger.LogInformation(
+                "No se creó el administrador: fuera de Development requiere Seed:AdminPassword.");
+            return;
         }
+
+        var userName = string.IsNullOrWhiteSpace(configuredUserName)
+            ? DevelopmentAdministratorUserName
+            : configuredUserName;
+        var password = configured ? configuredPassword! : DevelopmentAdministratorPassword;
+
+        _logger.LogInformation("Sembrando el administrador {UserName}. Configure Seed:AdminPassword para cambiarlo.",
+            userName);
+
+        await SeedUserAsync(userName, "User", "Administrator", password, administratorRole.RoleId);
+    }
+
+    private async Task SeedUserAsync(string userName, string firstName, string lastName, string password, int roleId)
+    {
+        if (await _context.Users.AnyAsync(x => x.UserName == userName))
+            return;
+
+        // Seed the same hash the login endpoints verify, never the raw password.
+        var user = User.Create(userName, firstName, lastName, _authenticationService.HashPassword(password));
+
+        await _context.Users.AddAsync(user);
+
+        // UserId is assigned by the database, and the role assignment needs it.
+        await _context.SaveChangesAsync();
+
+        if (await _context.UserRoles.AnyAsync(x => x.UserId == user.UserId && x.RoleId == roleId))
+            return;
+
+        await _context.UserRoles.AddAsync(user.AssignRole(roleId));
     }
 
     private async Task SeedConfiguration(string configurationName, string configurationValue)

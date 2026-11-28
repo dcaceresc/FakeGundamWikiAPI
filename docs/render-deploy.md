@@ -24,6 +24,7 @@ Las variables anidadas de ASP.NET Core usan `__` como separador.
 | `Jwt__ExpirationTime` | Sí | Minutos de vigencia del token de acceso |
 | `ASPNETCORE_ENVIRONMENT` | No | `Production` |
 | `ConnectionStrings__FakeGundamWikiAPI` | Solo con disco | `Data Source=/data/FakeGundamWikiAPI.db` |
+| `Seed__AdminPassword` | Sí, para tener administrador | Contraseña inicial del administrador; el sembrado de demostración solo existe en Development |
 
 `PORT` la inyecta Render; no se declara en el Blueprint.
 

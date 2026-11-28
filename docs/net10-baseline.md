@@ -22,6 +22,29 @@ BASELINE_RECOVERY_DB="$PWD/artifacts/backups/20261127T025722Z/recovery-check.db"
 
 La variable es opcional. La suite copia ese archivo a una base temporal exclusiva antes del arranque; nunca abre el archivo suministrado para escritura.
 
+## Sembrado del administrador
+
+El arranque aplica las migraciones y luego siembra el rol `Administrator`, la configuración del sitio (`SiteStatus`, `SiteURL`) y —según el entorno— una cuenta de administrador. La contraseña se guarda siempre con el mismo hash PBKDF2 en Base64 que produce `AuthenticationService.HashPassword`, nunca en claro, y la cuenta recibe el rol `Administrator`. Una base recién creada permite iniciar sesión tanto en `POST /api/auth/login` como en el formulario MVC `POST /Security/Account` (que exige la cookie de antiforgery del formulario de `/admin`).
+
+| Entorno | Cuenta sembrada |
+|---|---|
+| `Development` | `admin` / `admin123` (credenciales de demostración documentadas; solo para la base local) |
+| Cualquier otro, con `Seed:AdminPassword` | `Seed:AdminUserName` (por defecto `admin`) con la contraseña configurada |
+| Cualquier otro, sin `Seed:AdminPassword` | Ninguna cuenta; tampoco se reutiliza la credencial de demostración |
+
+Variables de configuración del sembrado:
+
+| Clave | Variable de entorno | Obligatoria | Efecto |
+|---|---|---|---|
+| `Seed:AdminUserName` | `Seed__AdminUserName` | No | Nombre de la cuenta sembrada fuera de `Development`; por defecto `admin` |
+| `Seed:AdminPassword` | `Seed__AdminPassword` | Fuera de `Development` | Sin ella no se crea administrador; con ella se siembra la cuenta y esa contraseña |
+
+El nombre del entorno lo determina `ASPNETCORE_ENVIRONMENT`. Los perfiles de `Properties/launchSettings.json` usan `Development`; el contenedor de `Dockerfile` y `render.yaml` usan `Production`.
+
+Un despliegue público no debe llevar credenciales conocidas: `render.yaml` no define `Seed__AdminPassword`, así que una instancia en `Production` sin esa variable no crea administrador alguno. Para tener uno hay que declararla como secreto (por ejemplo `sync: false` en el Blueprint o la sección *Environment* del servicio). El sembrado no reescribe cuentas existentes: si la base ya contiene la cuenta, se conserva tal cual. La contraseña nunca se escribe en los registros; solo se registra el nombre de la cuenta sembrada o el motivo por el que no se sembró.
+
+En el plan gratuito de Render no hay disco: la instancia se apaga tras 15 minutos sin tráfico y pierde los archivos locales en cada cold start, reinicio o redespliegue. Por eso la base SQLite se crea y se vuelve a sembrar en cada arranque en frío, y una instancia gratuita en `Production` sin `Seed__AdminPassword` se queda sin administrador en cada arranque; si se configura, las credenciales también se recrean en cada cold start.
+
 ## Contratos caracterizados
 
 | Área | Comportamiento que debe conservarse |
@@ -34,6 +57,7 @@ La variable es opcional. La suite copia ese archivo a una base temporal exclusiv
 | Administración MVC | Anónimo redirige a `/Admin`; formulario requiere antiforgery; login emite cookie; el JWT no se prueba contra las vistas MVC |
 | Documentación | Documento OpenAPI servido con rutas de autenticación/universos y esquema Bearer (`type: http`, `scheme: Bearer`, `bearerFormat: JWT`) en el requisito global; interfaz de Scalar en `/scalar/v1` |
 | Recuperación | Una copia restaurada sirve exactamente las filas de universo que contenía antes de arrancar |
+| Sembrado | Base nueva en `Development`: `admin`/`admin123` autentica por API y por el formulario MVC con el rol `Administrator`; en `Production` sin `Seed__AdminPassword` el login de esa cuenta devuelve 404; con la configuración provista autentica la cuenta configurada y no la de demostración |
 
 Las fechas, IDs y tokens variables no se comparan literalmente. La suite comprueba forma, identidad y efectos observables. Universos representa el flujo CRUD; no es cobertura exhaustiva de todos los módulos ni de todas las ramas de autenticación, y la documentación solo se comprueba en esas rutas.
 
@@ -77,7 +101,7 @@ No se restauró sobre el original. Estos archivos contienen datos de la aplicaci
 ## Hallazgos previos, fuera del alcance de T1
 
 - La compilación original (T1) pasó con cero errores y seis advertencias NU1903 (tres avisos repetidos entre restauración y compilación) sobre AutoMapper 14.0.0: [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh), [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff), [GHSA-rvv3-g6hj-g44x](https://github.com/advisories/GHSA-rvv3-g6hj-g44x). Sigue pendiente: AutoMapper 15 y posteriores usan RPL 1.5.
-- La cuenta sembrada presenta una inconsistencia de contraseña/rol en `ApplicationDbContextInitialiser`; la suite prepara una cuenta independiente. No se corrigió ni se usó como credencial válida.
+- La cuenta sembrada presentaba una inconsistencia de contraseña/rol en `ApplicationDbContextInitialiser`; la suite preparaba una cuenta independiente. Se corrigió: la contraseña se guarda con hash PBKDF2 y la cuenta recibe el rol `Administrator` (ver «Sembrado del administrador»).
 - No se actualizaron migraciones de datos. La solución y la aplicación ya apuntan a .NET 10; la verificación del contenedor quedó pendiente por permisos del socket de Docker.
 
 Los resultados y limitaciones finales de T1 se registran en `odd/tasks/net10-baseline.md`.

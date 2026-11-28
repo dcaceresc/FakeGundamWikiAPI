@@ -32,6 +32,12 @@ services:
       # Never committed: Render prompts for the signing key and stores it as a secret.
       - key: Jwt__Key
         sync: false
+      # The demo administrator is seeded only in Development. On a public instance this pair is the
+      # only way to get an administrator, because every cold start recreates the database.
+      - key: Seed__AdminUserName
+        value: admin
+      - key: Seed__AdminPassword
+        sync: false
 
     # Persistent SQLite storage — NOT USED, PAID PLANS ONLY.
     # This project is a portfolio demo: losing the database on redeploy or idle spin-down is

@@ -60,3 +60,5 @@ Confirmed defect: a brand-new database seeds 1 user, 1 role and 0 role assignmen
 
 ### Tasks
 - T4.1 [S15,S16] Fix the seed and gate it by environment/configuration with tests for both paths. Route: delegated writer. Status: in progress. Commit: pending.
+- L19: T4.1 done: the seed hashes the password with `AuthenticationService.HashPassword`, resolves the role once and assigns it, and gates the demo account by environment. Development seeds the documented demo administrator; other environments seed `Seed:AdminUserName` only when `Seed:AdminPassword` is supplied. Three new tests cover Development login through both the API and the MVC form, Production without configuration (404, no administrator) and Production with configuration. Suite 16/16 fresh and 16/16 on the restored copy.
+- L20: `render.yaml` now declares `Seed__AdminUserName` and `Seed__AdminPassword` (`sync: false`) because a Production instance seeds no administrator otherwise, and `docs/render-deploy.md` lists the variable. Existing databases are not rewritten: only a brand-new one gets the fixed seed.
