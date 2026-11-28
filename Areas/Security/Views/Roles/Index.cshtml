@@ -4,6 +4,11 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Roles";
+    var noun = "role";
+    var nouns = "roles";
+    var search = (InputId: "rolesSearch", TableId: "rolesTable",
+        Placeholder: "Filter by name or state", Noun: noun, Nouns: nouns, Count: Model.Count,
+        Scope: (string?)null, EmptyTitle: (string?)null, EmptyText: (string?)null);
 }
 
 
@@ -37,7 +42,7 @@
         </div>
 
         <p class="maint-meta">
-            <span>@Model.Count @(Model.Count == 1 ? "role" : "roles")</span>
+            <span>@Model.Count @(Model.Count == 1 ? noun : nouns)</span>
         </p>
     </header>
 
@@ -56,33 +61,7 @@
     }
     else
     {
-        <div class="maint-filter">
-            <label class="maint-filter__label" for="rolesSearch">Search roles</label>
-            <div class="maint-filter__field">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <input class="form-control maint-filter__input" id="rolesSearch" type="search"
-                       autocomplete="off" placeholder="Filter by name or state"
-                       aria-describedby="rolesSearchStatus"
-                       data-list-search="rolesTable"
-                       data-list-search-noun="role" data-list-search-nouns="roles">
-            </div>
-            <p class="maint-filter__status" id="rolesSearchStatus" role="status" aria-live="polite"
-               data-list-search-status="rolesTable">
-                Showing all @Model.Count @(Model.Count == 1 ? "role" : "roles").
-            </p>
-        </div>
-
-        <div class="maint-empty maint-empty--filter" id="rolesSearchEmpty"
-             data-list-search-empty="rolesTable" hidden>
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <div class="maint-empty__body">
-                <p class="maint-empty__title">No roles match your search</p>
-                <p class="maint-empty__text">
-                    Nothing in this table matches the filter. Clear the search field to see all
-                    @Model.Count roles again.
-                </p>
-            </div>
-        </div>
+        <partial name="_ListSearch" model="search" />
 
         <div class="maint-table-wrap" role="region" aria-label="Roles, scrollable table" tabindex="0">
             <table class="maint-table" id="rolesTable">
@@ -100,8 +79,8 @@
                     {
                         <tr>
                             <td class="maint-table__num">@item.RoleId</td>
-                            <td>@item.RoleName</td>
-                            <td class="maint-table__state">
+                            <td data-list-search-text>@item.RoleName</td>
+                            <td class="maint-table__state" data-list-search-text>
                                 @if (item.IsActive)
                                 {
                                     <span class="maint-state maint-state--active">

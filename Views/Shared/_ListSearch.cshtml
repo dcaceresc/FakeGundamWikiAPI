@@ -1,0 +1,47 @@
+@model (string InputId, string TableId, string Placeholder, string Noun, string Nouns, int Count, string? Scope, string? EmptyTitle, string? EmptyText)
+@{
+    // The one scaffold the five listings share: label, field, live status and no-match panel.
+    // The caller supplies the noun its own copy already uses, so the status and the filtered
+    // empty state can never disagree with the rest of the page, and site.js keeps the same
+    // ids and data-* hooks it already reads.
+    var statusId = Model.InputId + "Status";
+    var emptyId = Model.InputId + "Empty";
+    var suffix = string.IsNullOrWhiteSpace(Model.Scope) ? string.Empty : " " + Model.Scope;
+    var countNoun = Model.Count == 1 ? Model.Noun : Model.Nouns;
+    // Only the paged listing scopes its status, and the attribute is omitted elsewhere rather
+    // than rendered empty.
+    var scopeAttribute = string.IsNullOrWhiteSpace(Model.Scope)
+        ? string.Empty
+        : $" data-list-search-scope=\"{System.Net.WebUtility.HtmlEncode(Model.Scope)}\"";
+    var emptyTitle = string.IsNullOrWhiteSpace(Model.EmptyTitle)
+        ? $"No {Model.Nouns} match your search"
+        : Model.EmptyTitle;
+    var emptyText = string.IsNullOrWhiteSpace(Model.EmptyText)
+        ? $"Nothing in this table matches the filter. Clear the search field to see all {Model.Count} {Model.Nouns} again."
+        : Model.EmptyText;
+}
+
+<div class="maint-filter">
+    <label class="maint-filter__label" for="@Model.InputId">Search @Model.Nouns</label>
+    <div class="maint-filter__field">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input class="form-control maint-filter__input" id="@Model.InputId" type="search"
+               autocomplete="off" placeholder="@Model.Placeholder"
+               aria-describedby="@statusId"
+               data-list-search="@Model.TableId"
+               data-list-search-noun="@Model.Noun" data-list-search-nouns="@Model.Nouns"@Html.Raw(scopeAttribute)>
+    </div>
+    <p class="maint-filter__status" id="@statusId" role="status" aria-live="polite"
+       data-list-search-status="@Model.TableId">
+        Showing all @(Model.Count) @(countNoun)@(suffix).
+    </p>
+</div>
+
+<div class="maint-empty maint-empty--filter" id="@emptyId"
+     data-list-search-empty="@Model.TableId" hidden>
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <div class="maint-empty__body">
+        <p class="maint-empty__title">@emptyTitle</p>
+        <p class="maint-empty__text">@emptyText</p>
+    </div>
+</div>

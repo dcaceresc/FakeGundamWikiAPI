@@ -117,29 +117,45 @@ public class ApplicationDbContextInitialiser(
             : configuredUserName;
         var password = configured ? configuredPassword! : DevelopmentAdministratorPassword;
 
-        _logger.LogInformation("Sembrando el administrador {UserName}. Configure Seed:AdminPassword para cambiarlo.",
-            userName);
-
         await SeedUserAsync(userName, "User", "Administrator", password, administratorRole.RoleId);
     }
 
+    /// <summary>
+    /// Creates the administrator when it is missing, and otherwise only restores the role
+    /// assignment it may have lost. An existing account keeps its stored names and password.
+    /// Every branch logs what it actually did, so a restart that changed nothing says so.
+    /// </summary>
     private async Task SeedUserAsync(string userName, string firstName, string lastName, string password, int roleId)
     {
-        if (await _context.Users.AnyAsync(x => x.UserName == userName))
+        var existing = await _context.Users.SingleOrDefaultAsync(x => x.UserName == userName);
+
+        if (existing is null)
+        {
+            // Seed the same hash the login endpoints verify, never the raw password.
+            var user = User.Create(userName, firstName, lastName, _authenticationService.HashPassword(password));
+
+            await _context.Users.AddAsync(user);
+
+            // UserId is assigned by the database, and the role assignment needs it.
+            await _context.SaveChangesAsync();
+
+            await _context.UserRoles.AddAsync(user.AssignRole(roleId));
+
+            _logger.LogInformation("Se creó el administrador {UserName} con su rol. Configure Seed:AdminPassword para cambiarlo.",
+                userName);
             return;
+        }
 
-        // Seed the same hash the login endpoints verify, never the raw password.
-        var user = User.Create(userName, firstName, lastName, _authenticationService.HashPassword(password));
-
-        await _context.Users.AddAsync(user);
-
-        // UserId is assigned by the database, and the role assignment needs it.
-        await _context.SaveChangesAsync();
-
-        if (await _context.UserRoles.AnyAsync(x => x.UserId == user.UserId && x.RoleId == roleId))
+        if (await _context.UserRoles.AnyAsync(x => x.UserId == existing.UserId && x.RoleId == roleId))
+        {
+            _logger.LogInformation("El administrador {UserName} ya existía con su rol: no se modificó.", userName);
             return;
+        }
 
-        await _context.UserRoles.AddAsync(user.AssignRole(roleId));
+        await _context.UserRoles.AddAsync(existing.AssignRole(roleId));
+
+        _logger.LogInformation("El administrador {UserName} ya existía sin su rol: se le asignó el rol, el resto de la cuenta quedó igual.",
+            userName);
     }
 
     private async Task SeedConfiguration(string configurationName, string configurationValue)

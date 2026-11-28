@@ -1804,9 +1804,11 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* The filtered state keeps the empty panel's dashed outline but emphasises its left edge:
+   the shorthand comes first, so the longhand below is the one that wins. */
 .maint-empty--filter {
-  border-left-color: var(--gw-line-2);
   border-color: var(--gw-line);
+  border-left-color: var(--gw-line-2);
   background: var(--gw-surface-2);
 }
 
